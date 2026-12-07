@@ -22,6 +22,11 @@ android {
             }
         }
     }
+    lint {
+        // API 29 is intentionally retained for the requested legacy-compatible APK.
+        // This does not make the APK compliant with current Google Play target API rules.
+        disable 'ExpiredTargetSdkVersion'
+    }
     buildTypes {
         release {
             minifyEnabled false
