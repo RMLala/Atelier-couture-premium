@@ -14,6 +14,7 @@ Cette branche contient une première reconstruction standalone du profil A (cout
 - Paiements multiples, contrôle du solde et modes espèces, MVola, Orange Money et Airtel Money.
 - Émission et impression d'un devis avec numéro annuel DEV-AAAA-0001, attribution à la première émission uniquement et réutilisation du numéro lors des réimpressions; instantané des informations du devis conservé.
 - Génération d'un reçu individuel REC-AAAA-0001 pour chaque encaissement, y compris l'acompte initial; le reçu conserve un instantané du client, de la commande, du montant, de la date et du mode de paiement. Réimpression depuis le journal de caisse sans réattribuer de numéro.
+- Première émission de facture FAC-AAAA-0001 autorisée après livraison; instantané de la commande, du client, du total, des montants encaissés et du solde conservé; réimpression sans réattribuer de numéro.
 - Catalogue avec coût tissu, main-d'œuvre, autres coûts, marge et prix estimatif.
 - Stock de base, seuil d'alerte et mouvements d'entrée / sortie avec contrôle du stock disponible.
 - Historique des mensurations par client et modèles Femme / Homme / Enfant / Personnalisé.
@@ -25,8 +26,8 @@ Cette branche contient une première reconstruction standalone du profil A (cout
 
 ## Limites à traiter avant livraison
 
-- Numérotation annuelle DEV et REC implémentée; séquences FAC / BC, annulations et remboursements restent à traiter.
-- Factures et bons de commande complets, avec mentions personnalisables; les reçus individuels et devis sont en première version.
+- Numérotation annuelle DEV, REC et FAC implémentée; séquence BC, annulations formelles et remboursements restent à traiter.
+- Bon de commande complet et mentions personnalisables restent à traiter; devis, reçus individuels et facture simple sont en première version.
 - Gabarits de mensurations entièrement personnalisables, schéma corporel illustré, comparaison de deux prises de mesures.
 - Retouches, avoirs et remboursements d'acomptes à l'annulation, fiches d'essayage et historique détaillé.
 - Consommation de tissu planifiée / réelle, chutes et pertes reliées aux commandes.
