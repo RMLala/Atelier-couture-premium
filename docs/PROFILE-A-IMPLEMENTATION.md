@@ -1,0 +1,51 @@
+# Atelier Mada Premium 3.0.0 — Profil A
+
+## État du chantier
+
+Cette branche contient une première reconstruction standalone du profil A (couturière indépendante). Elle ne remplace pas la branche principale et ne constitue pas encore une livraison finale.
+
+## Socle actuellement implémenté
+
+- Interface responsive ordinateur / tablette / mobile, navigation par modules et thème clair/sombre.
+- Français / Malagasy, bascule sans rechargement.
+- Stockage local IndexedDB, sans dépendance à un serveur pour les opérations quotidiennes.
+- Fiches clients avec recherche, téléphone secondaire, préférences et historique des commandes / mensurations.
+- Commandes sur mesure et prêt-à-porter : prix, acompte initial, dates d'essayage et de livraison, étapes de production.
+- Paiements multiples, contrôle du solde et modes espèces, MVola, Orange Money et Airtel Money.
+- Impression navigateur d'un devis simple.
+- Catalogue avec coût tissu, main-d'œuvre, autres coûts, marge et prix estimatif.
+- Stock de base, seuil d'alerte et mouvements d'entrée / sortie avec contrôle du stock disponible.
+- Historique des mensurations par client et modèles Femme / Homme / Enfant / Personnalisé.
+- Caisse : encaissements et dépenses séparés; distinction entre commandes confirmées, sommes encaissées et sorties.
+- Sauvegarde JSON, validation de structure, remplacement avec export de sécurité et fusion avec détection des identifiants déjà présents.
+- Chargement explicite de données exemples, jamais automatique.
+- Mentions NIF / STAT / RCS / TVA facultatives.
+- Aucune activation de licence fictive côté navigateur.
+
+## Limites à traiter avant livraison
+
+- Numérotation documentaire annuelle et séquences séparées DEV / REC / FAC / BC, annulation sans réutilisation des numéros.
+- Documents complets devis, reçus de paiement, factures et bons de commande, avec mentions personnalisables.
+- Gabarits de mensurations entièrement personnalisables, schéma corporel illustré, comparaison de deux prises de mesures.
+- Retouches, avoirs et remboursements d'acomptes à l'annulation, fiches d'essayage et historique détaillé.
+- Consommation de tissu planifiée / réelle, chutes et pertes reliées aux commandes.
+- Fournisseurs, achats, dépenses catégorisées et rapprochement caisse / clôture journalière.
+- Rappels internes, modèles WhatsApp / SMS français et malagasy.
+- Compression des photos, logo, import de la version 2.4.1 avec mapping et rapport d'anomalies.
+- Migration de schéma, sauvegardes automatiques périodiques, vérification d'intégrité renforcée et restauration transactionnelle.
+- Intégration de la licence AppForge V3 avec validation réelle côté serveur; ne pas démarrer le délai d'essai hors validation serveur.
+- Tests métier automatisés et essais manuels sur mobile / navigateurs.
+
+## Règles de sécurité et de données
+
+- Pas de secret, clé API ou identifiant technique de serveur dans le HTML.
+- Les données métier sont stockées dans IndexedDB sur l'appareil.
+- Le PIN local, s'il est ajouté ultérieurement, ne sera pas présenté comme une authentification serveur.
+- Les exports JSON contiennent des données en clair : l'utilisateur doit les conserver dans un emplacement protégé.
+- Ne pas déclarer une synchronisation cloud active tant que l'intégration n'est pas déployée et testée.
+
+## Vérification effectuée sur cette révision
+
+- Le fichier HTML a été relu depuis la branche GitHub.
+- Le bloc JavaScript intégré a passé une vérification de syntaxe avec le parseur JavaScript.
+- Les tests fonctionnels IndexedDB, formulaires, paiements, impression et import/export restent à exécuter dans un navigateur réel.
