@@ -13,6 +13,7 @@ Cette branche contient une première reconstruction standalone du profil A (cout
 - Commandes sur mesure et prêt-à-porter : prix, acompte initial, dates d'essayage et de livraison, étapes de production.
 - Paiements multiples, contrôle du solde et modes espèces, MVola, Orange Money et Airtel Money.
 - Émission et impression d'un devis avec numéro annuel DEV-AAAA-0001, attribution à la première émission uniquement et réutilisation du numéro lors des réimpressions; instantané des informations du devis conservé.
+- Génération d'un reçu individuel REC-AAAA-0001 pour chaque encaissement, y compris l'acompte initial; le reçu conserve un instantané du client, de la commande, du montant, de la date et du mode de paiement. Réimpression depuis le journal de caisse sans réattribuer de numéro.
 - Catalogue avec coût tissu, main-d'œuvre, autres coûts, marge et prix estimatif.
 - Stock de base, seuil d'alerte et mouvements d'entrée / sortie avec contrôle du stock disponible.
 - Historique des mensurations par client et modèles Femme / Homme / Enfant / Personnalisé.
@@ -24,8 +25,8 @@ Cette branche contient une première reconstruction standalone du profil A (cout
 
 ## Limites à traiter avant livraison
 
-- Numérotation annuelle DEV implémentée; séquences REC / FAC / BC et gestion complète des annulations restent à traiter.
-- Documents complets devis, reçus de paiement, factures et bons de commande, avec mentions personnalisables.
+- Numérotation annuelle DEV et REC implémentée; séquences FAC / BC, annulations et remboursements restent à traiter.
+- Factures et bons de commande complets, avec mentions personnalisables; les reçus individuels et devis sont en première version.
 - Gabarits de mensurations entièrement personnalisables, schéma corporel illustré, comparaison de deux prises de mesures.
 - Retouches, avoirs et remboursements d'acomptes à l'annulation, fiches d'essayage et historique détaillé.
 - Consommation de tissu planifiée / réelle, chutes et pertes reliées aux commandes.
@@ -47,6 +48,6 @@ Cette branche contient une première reconstruction standalone du profil A (cout
 ## Vérification effectuée sur cette révision
 
 - Le fichier HTML a été relu depuis la branche GitHub.
-- Le bloc JavaScript intégré a passé une vérification de syntaxe avec le parseur JavaScript après les corrections des données de démonstration, de restauration et de numérotation DEV.
+- Le bloc JavaScript intégré a passé une vérification de syntaxe avec le parseur JavaScript après les corrections des données de démonstration, de restauration, de numérotation DEV et de génération des reçus REC.
 - Aucun workflow GitHub Actions n'a été retourné pour le commit de cette révision; aucun résultat CI ne peut donc être déclaré.
 - Les tests fonctionnels IndexedDB, formulaires, paiements, impression et import/export restent à exécuter dans un navigateur réel.
