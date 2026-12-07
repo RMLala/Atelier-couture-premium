@@ -17,7 +17,7 @@ Cette branche contient une première reconstruction standalone du profil A (cout
 - Première émission de facture FAC-AAAA-0001 autorisée après livraison; instantané de la commande, du client, du total, des montants encaissés et du solde conservé; réimpression sans réattribuer de numéro.
 - Catalogue avec coût tissu, main-d'œuvre, autres coûts, marge et prix estimatif.
 - Stock de base, seuil d'alerte et mouvements d'entrée / sortie avec contrôle du stock disponible.
-- Historique des mensurations par client et modèles Femme / Homme / Enfant / Personnalisé.
+- Historique des mensurations par client; modèles Femme / Homme / Enfant / Personnalisé et création de modèles avec champs personnalisés; unités cm / mm / inch; copie d'une prise antérieure et comparaison avec la prise précédente.
 - Fiche d'essayage rattachée à la commande : date / heure, résultat, observations ou corrections, prochain rendez-vous et consultation de l'historique.
 - Caisse : encaissements et dépenses séparés; distinction entre commandes confirmées, sommes encaissées et sorties.
 - Sauvegarde JSON, validation de structure, normalisation/migration du schéma local, remplacement soumis à confirmation avec téléchargement de sécurité et fusion avec détection des identifiants déjà présents.
@@ -29,7 +29,7 @@ Cette branche contient une première reconstruction standalone du profil A (cout
 
 - Numérotation annuelle DEV, REC et FAC implémentée; séquence BC, annulations formelles et remboursements restent à traiter.
 - Bon de commande complet et mentions personnalisables restent à traiter; devis, reçus individuels et facture simple sont en première version.
-- Gabarits de mensurations entièrement personnalisables, schéma corporel illustré, comparaison de deux prises de mesures.
+- Schéma corporel illustré avec points numérotés reliés aux champs; amélioration de la comparaison (conversion homogène des unités).
 - Retouches, avoirs et remboursements d'acomptes à l'annulation; enrichissement des fiches d'essayage (photos, corrections détaillées et validation de production).
 - Consommation de tissu planifiée / réelle, chutes et pertes reliées aux commandes.
 - Fournisseurs, achats, dépenses catégorisées et rapprochement caisse / clôture journalière.
