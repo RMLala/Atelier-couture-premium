@@ -18,7 +18,7 @@ Cette branche contient une première reconstruction standalone du profil A (cout
 - Historique des mensurations par client et modèles Femme / Homme / Enfant / Personnalisé.
 - Caisse : encaissements et dépenses séparés; distinction entre commandes confirmées, sommes encaissées et sorties.
 - Sauvegarde JSON, validation de structure, remplacement avec export de sécurité et fusion avec détection des identifiants déjà présents.
-- Chargement explicite de données exemples, jamais automatique.
+- Chargement explicite de données exemples, jamais automatique; identification des enregistrements de démonstration, blocage du chargement en double et suppression ciblée après confirmation.
 - Mentions NIF / STAT / RCS / TVA facultatives.
 - Aucune activation de licence fictive côté navigateur.
 
@@ -47,5 +47,6 @@ Cette branche contient une première reconstruction standalone du profil A (cout
 ## Vérification effectuée sur cette révision
 
 - Le fichier HTML a été relu depuis la branche GitHub.
-- Le bloc JavaScript intégré a passé une vérification de syntaxe avec le parseur JavaScript.
+- Le bloc JavaScript intégré a passé une vérification de syntaxe avec le parseur JavaScript après la correction des données de démonstration.
+- Aucun workflow GitHub Actions n'a été retourné pour le commit de cette révision; aucun résultat CI ne peut donc être déclaré.
 - Les tests fonctionnels IndexedDB, formulaires, paiements, impression et import/export restent à exécuter dans un navigateur réel.
