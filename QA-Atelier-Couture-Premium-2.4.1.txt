@@ -1,0 +1,19 @@
+ATELIER COUTURE PREMIUM 2.4.1 — RAPPORT DE CONTRÔLE
+=====================================================
+Source HTML renommée sans changement de logique métier.
+Ancienne identité : Atelier Mada
+Nouvelle identité : Atelier Couture Premium
+Taille HTML : 112660 octets
+SHA-256 HTML : e4ff9f8c684a2d5af80cbe89ea2c172b551c1f39b8dc9412b2aa10780d4a0bea
+
+Contrôles :
+- Ancienne marque absente du HTML : OK
+- Nouveau titre et identité application : OK
+- JavaScript embarqué : contrôle syntaxique à exécuter
+- Rapport fonctionnel de base 2.4.1 : conservé depuis la version source
+
+Non certifié :
+- Build Android CI
+- Signature APK Release API 29
+- Test sur appareil Android physique
+- Activation licence / synchronisation Cloud réelles
