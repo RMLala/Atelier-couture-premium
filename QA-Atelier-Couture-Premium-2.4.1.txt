@@ -1,19 +1,31 @@
-ATELIER COUTURE PREMIUM 2.4.1 — RAPPORT DE CONTRÔLE
-=====================================================
-Source HTML renommée sans changement de logique métier.
-Ancienne identité : Atelier Mada
-Nouvelle identité : Atelier Couture Premium
-Taille HTML : 112660 octets
-SHA-256 HTML : e4ff9f8c684a2d5af80cbe89ea2c172b551c1f39b8dc9412b2aa10780d4a0bea
+ATELIER COUTURE PREMIUM 2.4.1 — RAPPORT DE CONTRÔLE MIS À JOUR
+============================================================
+Branche : atelier-couture-premium-v2.4.1
+Product ID client AppForge V3 : ATELIERCOUTUREPREMIUM
+Worker central : https://appforge-license-api.lalainaadclick.workers.dev
 
-Contrôles :
-- Ancienne marque absente du HTML : OK
-- Nouveau titre et identité application : OK
-- JavaScript embarqué : contrôle syntaxique à exécuter
-- Rapport fonctionnel de base 2.4.1 : conservé depuis la version source
+Sources :
+- HTML autonome : index.html (135936 caractères)
+- Copie Android WebView : app/src/main/assets/index.html
+- Parité des deux HTML : PASS (vérifiée dans GitHub Actions)
+- SDK officiel AppForge License V3 intégré : oui
+- Démarrage de l'essai : POST /v1/trial
+- Vérification de licence : POST /v1/status
+- Icône Android : app/src/main/res/drawable/ic_launcher.xml
+- Icône Web : icon.svg
 
-Non certifié :
-- Build Android CI
-- Signature APK Release API 29
-- Test sur appareil Android physique
-- Activation licence / synchronisation Cloud réelles
+CI Android API29 Release :
+- Run : https://github.com/RMLala/Atelier-couture-premium/actions/runs/47849908386
+- Compilation Gradle : PASS
+- Vérification apksigner : PASS
+- Artifact : Atelier-Couture-Premium-2.4.1-API29-Release
+- Artifact ID : 16073586702
+
+Limites non certifiées :
+- Existence et statut actif du Product ID ATELIERCOUTUREPREMIUM dans D1 : non vérifiés lors de cette intervention.
+- Aucun essai réel n'a été démarré pendant les contrôles afin de ne pas consommer les 72 heures sur une installation de test.
+- Activation réelle sur l'appareil utilisateur : à confirmer après validation du produit actif dans AppForge Business Manager.
+- Synchronisation des données métier Cloud : non raccordée dans cette version.
+- Essai physique sur appareil Android : non effectué.
+
+Ne pas présenter le parcours d'essai comme entièrement validé tant que le Worker n'a pas confirmé l'activation réelle sur l'appareil utilisateur.
