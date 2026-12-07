@@ -29,7 +29,7 @@ Cette branche contient une première reconstruction standalone du profil A (cout
 
 - Numérotation annuelle DEV, REC et FAC implémentée; séquence BC, annulations formelles et remboursements restent à traiter.
 - Bon de commande complet et mentions personnalisables restent à traiter; devis, reçus individuels et facture simple sont en première version.
-- Schéma corporel illustré avec points numérotés reliés aux champs; amélioration de la comparaison (conversion homogène des unités).
+- Schéma corporel de référence avec repères numérotés et légende reliée aux champs de chaque prise; amélioration de la comparaison (conversion homogène des unités) encore à faire.
 - Retouches, avoirs et remboursements d'acomptes à l'annulation; enrichissement des fiches d'essayage (photos, corrections détaillées et validation de production).
 - Consommation de tissu planifiée / réelle, chutes et pertes reliées aux commandes.
 - Fournisseurs, achats, dépenses catégorisées et rapprochement caisse / clôture journalière.
