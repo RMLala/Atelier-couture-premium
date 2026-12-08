@@ -30,6 +30,7 @@ for (const marker of required) assert.ok(html.includes(marker), 'Missing require
 assert.ok(html.includes('@media(max-width:760px)'), 'Phone layout breakpoint is required.');
 assert.ok(html.includes('@media(min-width:761px) and (max-width:1100px)'), 'Tablet navigation breakpoint is required.');
 assert.ok(html.includes('mobile-more-grid') && html.includes('data-more-toggle'), 'Mobile overflow navigation must expose the remaining modules.');
+assert.ok(html.includes("dashboard:lang==='mg'?'Fandraisana':'Accueil'") && html.includes('.mobile button span{white-space:nowrap}'), 'Mobile navigation labels must remain compact on narrow phones.');
 assert.ok(html.includes("document.addEventListener('click'"), 'Delegated click handling must support controls inserted after render.');
 assert.ok(html.includes('const iconPaths=') && html.includes('function iconSvg('), 'Navigation and actions must use the internal SVG icon set.');
 assert.ok(html.includes("$('#mbody').querySelectorAll('button').forEach(b=>b.type='button')"), 'Modal action buttons must not accidentally submit the enclosing form.');
