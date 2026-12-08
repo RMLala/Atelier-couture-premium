@@ -9,8 +9,8 @@ android {
         applicationId 'mg.appforge.ateliercouturepremium'
         minSdk 23
         targetSdk 29
-        versionCode 241
-        versionName '2.4.1'
+        versionCode 300
+        versionName '3.0.0'
     }
     signingConfigs {
         release {
