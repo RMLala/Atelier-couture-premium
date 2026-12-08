@@ -21,7 +21,7 @@ const required = [
   'function printCreditNote(i)', 'ATELIERCOUTUREPREMIUM',
   'appforge-license-api.lalainaadclick.workers.dev',
   'function cloudSnapshotWithoutMedia(value)', 'function mergeLocalMedia(remote,local)',
-  "backupType:'full-with-media'", 'function shareFullBackup()', 'function addOrderPhoto(o)', 'function orderPhotoGallery(o)'
+  "backupType:'full-with-media'", 'function shareFullBackup()', 'function addOrderPhoto(o)', 'function orderPhotoGallery(o)', 'function atelierHeader(a)'
 ];
 for (const marker of required) assert.ok(html.includes(marker), 'Missing required feature marker: ' + marker);
 
@@ -48,6 +48,9 @@ assert.match(mainActivity, /file:\/\/\/android_asset\//, 'The JavaScript bridge 
 assert.match(mainActivity, /if \(scheme\.equals\("https"\)[\s\S]{0,180}openExternal\(uri\);/, 'External web navigation must leave the WebView bridge origin.');
 assert.ok(html.includes('window.AtelierBackup?.saveBase64'), 'HTML must call the Android backup bridge when available.');
 assert.ok(html.includes('navigator.share'), 'HTML must retain Web Share fallback for browsers.');
+const manifest = readFileSync('app/src/main/AndroidManifest.xml', 'utf8');
+assert.match(manifest, /android:icon="@drawable\\/ic_launcher"/, 'Android launcher icon must be configured in the manifest.');
+assert.match(html, /function atelierHeader\\(a\\)[\\s\\S]*?a\\?\\.logo/, 'Atelier logo must be rendered in printed documents.');
 const gradle = readFileSync('app/build.gradle', 'utf8');
 assert.match(gradle, /targetSdk\s+29/, 'Android targetSdk must remain API 29.');
 assert.match(gradle, /versionName\s+'3\.0\.0'/, 'Android versionName must be 3.0.0.');
