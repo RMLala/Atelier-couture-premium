@@ -46,3 +46,16 @@ Contenu : HTML autonome, APK Release API 29 signé et archive complète des sour
 ## Conclusion
 
 La livraison technique HTML + APK Release API 29 signé + sources est générée par la CI. L'application ne doit pas encore être déclarée entièrement validée en production tant que les essais réels sur appareils et les contrôles AppForge/Cloud avec la licence existante ne sont pas réalisés.
+
+
+## Correctif de périmètre des images — 8 décembre 2026
+
+- Téléversement autorisé : photos rattachées aux commandes et logo de l'atelier.
+- Téléversement client retiré des formulaires et fiches.
+- Téléversement photo des essayages retiré; les notes et dates d'essayage restent disponibles.
+- Les anciennes images de fiche client et d'essayage sont écartées lors du chargement/migration; une ancienne image liée à une commande est convertie en photo de commande.
+- Les photos de commande sont compressées et acceptent JPG, PNG et WebP; le logo de l'atelier est compressé et affiché dans les paramètres.
+- Les photos de commande et le logo restent locaux, sont exclus du snapshot Cloud et sont inclus dans la sauvegarde complète JSON.
+- L'icône Android existe déjà : `app/src/main/res/drawable/ic_launcher.xml`, déclarée dans `AndroidManifest.xml` via `android:icon` et `android:roundIcon`.
+
+Ces modifications doivent être considérées comme validées uniquement après succès de la nouvelle exécution CI et vérification de l'artefact correspondant au dernier commit.
