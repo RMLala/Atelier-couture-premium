@@ -57,7 +57,7 @@ jobs:
           mkdir -p release
           cp index.html release/Atelier_Mada_Premium_3.0.0.html
           cp app/build/outputs/apk/release/app-release.apk release/Atelier_Mada_Premium_3.0.0_API29_Release.apk
-          zip -r release/Atelier_Mada_Premium_3.0.0_Source.zip . -x '.git/*' '*/build/*' 'app/build/*' '*/.gradle/*' 'local.properties' '*.jks' '*.keystore' '*.pem' '*.env' 'node_modules/*' 'release/*'
+          zip -r release/Atelier_Mada_Premium_3.0.0_Source.zip . -x '.git/*' '.gradle/*' '*/.gradle/*' '*/build/*' 'app/build/*' '*/.gradle/*' 'local.properties' '*.jks' '*.keystore' '*.pem' '*.env' 'node_modules/*' 'release/*'
       - uses: actions/upload-artifact@v4
         with:
           name: Atelier-Mada-Premium-3.0.0-Livraison-API29
