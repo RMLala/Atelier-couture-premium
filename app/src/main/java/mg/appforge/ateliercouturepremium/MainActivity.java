@@ -98,10 +98,10 @@ public class MainActivity extends Activity {
                 popup.addJavascriptInterface(new Object() {
                     @JavascriptInterface public void print() { printWebView(popup); }
                 }, "AtelierPrint");
-                popup.evaluateJavascript("window.print=function(){AtelierPrint.print();}", null);
                 WebSettings popupSettings = popup.getSettings();
                 popupSettings.setJavaScriptEnabled(true);
                 popupSettings.setDomStorageEnabled(true);
+                popup.evaluateJavascript("window.print=function(){AtelierPrint.print();}", null);
                 popup.setWebViewClient(new WebViewClient() {
                     @Override public boolean shouldOverrideUrlLoading(WebView popupView, android.webkit.WebResourceRequest request) {
                         Uri uri = request.getUrl();
