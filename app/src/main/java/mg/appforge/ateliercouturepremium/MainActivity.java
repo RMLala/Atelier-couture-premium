@@ -99,7 +99,7 @@ public class MainActivity extends Activity {
                     @JavascriptInterface public void print() { printWebView(popup); }
                 }, "AtelierPrint");
                 popup.evaluateJavascript("window.print=function(){AtelierPrint.print();}", null);
-                popupSettings = popup.getSettings();
+                WebSettings popupSettings = popup.getSettings();
                 popupSettings.setJavaScriptEnabled(true);
                 popupSettings.setDomStorageEnabled(true);
                 popup.setWebViewClient(new WebViewClient() {
