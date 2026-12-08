@@ -40,6 +40,9 @@ const staticActions = [...new Set([...html.matchAll(/data-a="([^"]+)"/g)].map(ma
 for (const actionName of staticActions) {
   assert.ok(actionBlock.includes("a==='" + actionName + "'"), 'No dispatcher found for button action: ' + actionName);
 }
+const generatedActions = ['client','order','item','stock','supplier','purchase','measure','expense','employee-add','employee-advance','employee-pay','employee-toggle','equipment-add','maintenance-add','task-add','task-status'];
+for (const actionName of generatedActions) assert.ok(actionBlock.includes("a==='" + actionName + "'"), 'No dispatcher found for generated action: ' + actionName);
+
 
 // Execute the delegated event handler with a small DOM substitute. This covers buttons
 // inserted after render (including modal actions) and opening/closing the mobile More menu.
