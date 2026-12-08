@@ -64,6 +64,31 @@ clickHandlers.click({ target: { closest: selector => selector === "[data-more-to
 assert.equal(mobileMore.hidden, false, 'Mobile More menu must open.');
 clickHandlers.click({ target: mobileMore, preventDefault() {} });
 assert.equal(mobileMore.hidden, true, 'Mobile More menu must close from its backdrop.');
+const modalSource = html.slice(html.indexOf('function openModal('), html.indexOf('function ', html.indexOf('function openModal(') + 10));
+const modalButtons = [{type:'submit'}];
+let saveClicks = 0;
+let preventedSubmit = false;
+const modalForm = { onsubmit:null, reportValidity:() => true };
+const modalElements = {
+  '#mtitle':{textContent:''},
+  '#mbody':{innerHTML:'',querySelectorAll:() => modalButtons},
+  '#mfoot':{innerHTML:''},
+  '#form':modalForm,
+  '#modalbg':{classList:{add:() => {}}},
+  '#cancel':{onclick:null},
+  '#x':{onclick:null},
+  '#save':{onclick:null,click:() => {saveClicks++;}}
+};
+const modalDollar = selector => modalElements[selector];
+const openModalFactory = new Function("$", "t", "decorateActionButtons", "close", "save", "render", "toast", modalSource + "; return openModal;");
+const openModalTest = openModalFactory(modalDollar, key => key, () => {}, () => {}, async () => {}, () => {}, () => {});
+openModalTest("QA", "<button id='dynamic'>Action</button>", () => {});
+assert.equal(modalButtons[0].type, "button", "Modal action buttons must not submit their parent form.");
+assert.equal(typeof modalForm.onsubmit, "function", "Modal form must handle Enter.");
+modalForm.onsubmit({preventDefault:() => {preventedSubmit=true;}});
+assert.equal(preventedSubmit, true, "Modal form submission must be intercepted.");
+assert.equal(saveClicks, 1, "Enter must trigger the validated Save button.");
+
 
 const mediaHelpers = html.slice(html.indexOf('function isInlineImage('), html.indexOf('function initAppForgeLicense()'));
 assert.ok(mediaHelpers.includes('cloudSnapshotWithoutMedia') && mediaHelpers.includes('mergeLocalMedia'), 'Cloud media helpers are incomplete.');
