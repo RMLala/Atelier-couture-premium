@@ -15,7 +15,7 @@ let appForgeClient=null,appForgeLicenseState={state:'unverified',active:null,err
 const APPFORGE_PRODUCT_ID='ATELIERCOUTUREPREMIUM';
 const APPFORGE_API='https://appforge-license-api.lalainaadclick.workers.dev';
 const t=k=>dict[lang][k]||dict.fr[k]||k;
-const norm=s=>String(s??'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().trim();
+const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 const phoneKey=s=>String(s??'').replace(/[^0-9]/g,'');
 const fresh=()=>({schemaVersion:2,atelier:{name:'Mon Atelier',phone:'',address:'',nif:'',stat:'',rcs:'',tva:'',logo:''},settings:{language:'fr',theme:'light',mode:'both',measurementTemplates:{'Femme':['Poitrine','Taille','Hanches','Longueur dos','Manche','Longueur pantalon','Carrure','Cou'],'Homme':['Tour poitrine','Tour taille','Hanches','Carrure','Longueur manche','Longueur pantalon','Cou'],'Enfant':['Poitrine','Taille','Hanches','Longueur dos','Manche','Longueur pantalon'],'Personnalisé':['Poitrine','Taille','Hanches']}},clients:[],orders:[],measurements:[],fittings:[],catalog:[],stock:[],cash:[],stockMoves:[],stockPlans:[],stockConsumptions:[],suppliers:[],purchases:[],purchasePayments:[],documents:[],dailyClosings:[],alterations:[],refunds:[],purchaseOrders:[],legacyArchive:[],clientMerges:[],docCounters:{}});
 async function openDB(){return new Promise((ok,no)=>{let r=indexedDB.open('AtelierMadaPremium',2);r.onupgradeneeded=()=>{let d=r.result;if(!d.objectStoreNames.contains('app'))d.createObjectStore('app');if(!d.objectStoreNames.contains('backups'))d.createObjectStore('backups',{keyPath:'id'})};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
