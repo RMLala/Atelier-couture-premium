@@ -63,7 +63,7 @@ Cette branche contient une première reconstruction standalone du profil A (cout
 
 - Profils B et C : gestion complète de l'équipe, personnel, rémunérations / pièces, équipements, maintenance, permissions et rapports avancés.
 - Assistant de premier démarrage complet, photos / logo sur tous les écrans pertinents et formulaires de mentions légales entièrement configurables.
-- Bons de commande fournisseurs multi-lignes et rapprochement direct BC → réception / achat.
+- Rapprochement direct d’un bon BC vers la réception / l’achat, avec ventilation des paiements et dettes fournisseurs.
 - Avoirs formels, workflow complet de remboursement partiel hors annulation et retouches avec garantie documentée.
 - Vérification réelle de l'activation / réactivation AppForge avec une licence existante sur Android et navigateur, synchronisation multi-appareils et traitement des conflits en conditions réseau.
 - Tests fonctionnels réels IndexedDB / sauvegardes / import 2.4.1 / impression / photos / formulaires sur Chrome, Edge et Android WebView.
