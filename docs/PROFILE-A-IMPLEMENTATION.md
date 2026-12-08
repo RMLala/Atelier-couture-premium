@@ -33,7 +33,8 @@ Cette branche contient une première reconstruction standalone du profil A (cout
 - Schéma corporel de référence avec repères numérotés et légende reliée aux champs de chaque prise; amélioration de la comparaison (conversion homogène des unités) encore à faire.
 - Retouches, avoirs et remboursements d'acomptes à l'annulation; enrichissement des fiches d'essayage (photos, corrections détaillées et validation de production).
 - Les réservations de stock sont maintenant reliées aux commandes; la quantité réelle prélevée est déduite une seule fois et les chutes / pertes sont ventilées dans la consommation.
-- Fournisseurs, achats, dépenses catégorisées et rapprochement caisse / clôture journalière.
+- Fournisseurs : coordonnées, conditions et historique des achats / dettes.
+- Achats fournisseurs validés : entrée de stock automatique, coût unitaire et total, référence de facture, paiements partiels, dette restante et sorties de caisse uniquement pour les règlements réellement effectués. Les achats à crédit augmentent la dette sans simuler une sortie de trésorerie.
 - Rappels internes, modèles WhatsApp / SMS français et malagasy.
 - Compression des photos, logo, import de la version 2.4.1 avec mapping et rapport d'anomalies.
 - Migration de schéma, sauvegardes automatiques périodiques, vérification d'intégrité renforcée et restauration transactionnelle.
