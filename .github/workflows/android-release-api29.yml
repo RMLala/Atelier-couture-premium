@@ -50,6 +50,8 @@ jobs:
         run: |
           cmp index.html app/src/main/assets/index.html
           test -s app/src/main/res/drawable/ic_launcher.xml
+      - name: Validate standalone app and feature integration
+        run: node scripts/validate.mjs
       - run: gradle --no-daemon :app:assembleRelease
       - run: $ANDROID_HOME/build-tools/35.0.0/apksigner verify --verbose app/build/outputs/apk/release/app-release.apk
       - name: Package HTML and complete source
