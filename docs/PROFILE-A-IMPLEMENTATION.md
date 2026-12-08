@@ -16,7 +16,8 @@ Cette branche contient une première reconstruction standalone du profil A (cout
 - Génération d'un reçu individuel REC-AAAA-0001 pour chaque encaissement, y compris l'acompte initial; le reçu conserve un instantané du client, de la commande, du montant, de la date et du mode de paiement. Réimpression depuis le journal de caisse sans réattribuer de numéro.
 - Première émission de facture FAC-AAAA-0001 autorisée après livraison; instantané de la commande, du client, du total, des montants encaissés et du solde conservé; réimpression sans réattribuer de numéro.
 - Catalogue avec coût tissu, main-d'œuvre, autres coûts, marge et prix estimatif.
-- Stock de base, seuil d'alerte et mouvements d'entrée / sortie avec contrôle du stock disponible.
+- Stock de base, seuil d'alerte et mouvements d'entrée / sortie avec contrôle du stock disponible et des quantités réservées.
+- Consommation matière par commande : réservations multiples sans déduction physique, passage en coupe conditionné à une planification, saisie du prélèvement réel et des chutes / pertes, mouvement de sortie lié à la commande et prévention de la double consommation.
 - Historique des mensurations par client; modèles Femme / Homme / Enfant / Personnalisé et création de modèles avec champs personnalisés; unités cm / mm / inch; copie d'une prise antérieure et comparaison avec la prise précédente.
 - Fiche d'essayage rattachée à la commande : date / heure, résultat, observations ou corrections, prochain rendez-vous et consultation de l'historique.
 - Caisse : encaissements et dépenses séparés; distinction entre commandes confirmées, sommes encaissées et sorties.
@@ -31,7 +32,7 @@ Cette branche contient une première reconstruction standalone du profil A (cout
 - Bon de commande complet et mentions personnalisables restent à traiter; devis, reçus individuels et facture simple sont en première version.
 - Schéma corporel de référence avec repères numérotés et légende reliée aux champs de chaque prise; amélioration de la comparaison (conversion homogène des unités) encore à faire.
 - Retouches, avoirs et remboursements d'acomptes à l'annulation; enrichissement des fiches d'essayage (photos, corrections détaillées et validation de production).
-- Consommation de tissu planifiée / réelle, chutes et pertes reliées aux commandes.
+- Les réservations de stock sont maintenant reliées aux commandes; la quantité réelle prélevée est déduite une seule fois et les chutes / pertes sont ventilées dans la consommation.
 - Fournisseurs, achats, dépenses catégorisées et rapprochement caisse / clôture journalière.
 - Rappels internes, modèles WhatsApp / SMS français et malagasy.
 - Compression des photos, logo, import de la version 2.4.1 avec mapping et rapport d'anomalies.
