@@ -36,7 +36,7 @@ Cette branche contient une première reconstruction standalone du profil A (cout
 ## Limites à traiter avant livraison
 
 - Numérotation annuelle DEV, REC et FAC implémentée; séquence BC, annulations formelles et remboursements restent à traiter.
-- Bons de commande fournisseurs BC annuels avec impression (actuellement une ligne par bon); les bons multi-lignes et la personnalisation complète des mentions restent à traiter.
+- Bons de commande fournisseurs BC annuels multi-lignes (jusqu’à quatre articles par bon) avec total automatique et impression; la personnalisation complète des mentions reste à traiter.
 - Schéma corporel de référence avec repères numérotés et légende reliée aux champs de chaque prise; amélioration de la comparaison (conversion homogène des unités) encore à faire.
 - Retouches post-livraison gratuites / payantes / garantie avec paiements séparés et facture complémentaire; annulation avec motif, remboursement plafonné aux encaissements nets, historique et documents conservés. Les avoirs formels et workflows complexes de garantie restent à traiter.
 - Les réservations de stock sont maintenant reliées aux commandes; la quantité réelle prélevée est déduite une seule fois et les chutes / pertes sont ventilées dans la consommation.
