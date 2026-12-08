@@ -81,8 +81,8 @@ const modalElements = {
   '#save':{onclick:null,click:() => {saveClicks++;}}
 };
 const modalDollar = selector => modalElements[selector];
-const openModalFactory = new Function("$", "t", "decorateActionButtons", "close", "save", "render", "toast", modalSource + "; return openModal;");
-const openModalTest = openModalFactory(modalDollar, key => key, () => {}, () => {}, async () => {}, () => {}, () => {});
+const openModalFactory = new Function("$", "t", "decorateActionButtons", "translateDom", "close", "save", "render", "toast", modalSource + "; return openModal;");
+const openModalTest = openModalFactory(modalDollar, key => key, () => {}, () => {}, () => {}, async () => {}, () => {}, () => {});
 openModalTest("QA", "<button id='dynamic'>Action</button>", () => {});
 assert.equal(modalButtons[0].type, "button", "Modal action buttons must not submit their parent form.");
 assert.equal(typeof modalForm.onsubmit, "function", "Modal form must handle Enter.");
