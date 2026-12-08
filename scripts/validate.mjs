@@ -21,10 +21,18 @@ const required = [
   'function printCreditNote(i)', 'ATELIERCOUTUREPREMIUM',
   'appforge-license-api.lalainaadclick.workers.dev',
   'function cloudSnapshotWithoutMedia(value)', 'function mergeLocalMedia(remote,local)',
-  "backupType:'full-with-media'", 'function shareFullBackup()', 'function addOrderPhoto(o)', 'function orderPhotoGallery(o)', 'function atelierHeader(a)'
+  "backupType:'full-with-media'", 'function shareFullBackup()', 'function addOrderPhoto(o)', 'function orderPhotoGallery(o)', 'function atelierHeader(a)', 'function installInteractions()', 'function iconSvg(name,size=20)', 'function decorateActionButtons()', 'function buttonIconName(b)'
 ];
 for (const marker of required) assert.ok(html.includes(marker), 'Missing required feature marker: ' + marker);
 
+assert.ok(html.includes('@media(max-width:760px)'), 'Phone layout breakpoint is required.');
+assert.ok(html.includes('@media(min-width:761px) and (max-width:1100px)'), 'Tablet navigation breakpoint is required.');
+assert.ok(html.includes('mobile-more-grid') && html.includes('data-more-toggle'), 'Mobile overflow navigation must expose the remaining modules.');
+assert.ok(html.includes('function installInteractions()') && html.includes("document.addEventListener('click'"), 'Delegated click handling must support controls inserted after render.');
+assert.ok(html.includes('const iconPaths=') && html.includes('function iconSvg('), 'Navigation and actions must use the internal SVG icon set.');
+const actionBlock = html.slice(html.indexOf('function action(a,i){'), html.indexOf("$('#lang').onclick"));
+const staticActions = [...new Set([...html.matchAll(/data-a="([^"]+)"/g)].map(match => match[1]).filter(name => !name.includes("'+")))];
+for (const actionName of staticActions) assert.ok(actionBlock.includes("a==='" + actionName + "'"), 'No dispatcher found for button action: ' + actionName);
 const mediaHelpers = html.slice(html.indexOf('function isInlineImage('), html.indexOf('function initAppForgeLicense()'));
 assert.ok(mediaHelpers.includes('cloudSnapshotWithoutMedia') && mediaHelpers.includes('mergeLocalMedia'), 'Cloud media helpers are incomplete.');
 const media = new Function(mediaHelpers + '; return {cloudSnapshotWithoutMedia, mergeLocalMedia};')();
