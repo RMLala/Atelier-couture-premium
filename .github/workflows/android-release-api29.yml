@@ -52,8 +52,17 @@ jobs:
           test -s app/src/main/res/drawable/ic_launcher.xml
       - run: gradle --no-daemon :app:assembleRelease
       - run: $ANDROID_HOME/build-tools/35.0.0/apksigner verify --verbose app/build/outputs/apk/release/app-release.apk
+      - name: Package HTML and complete source
+        run: |
+          mkdir -p release
+          cp index.html release/Atelier_Mada_Premium_3.0.0.html
+          cp app/build/outputs/apk/release/app-release.apk release/Atelier_Mada_Premium_3.0.0_API29_Release.apk
+          zip -r release/Atelier_Mada_Premium_3.0.0_Source.zip . -x '.git/*' '*/build/*' 'app/build/*' '*/.gradle/*' 'local.properties' '*.jks' '*.keystore' '*.pem' '*.env' 'node_modules/*' 'release/*'
       - uses: actions/upload-artifact@v4
         with:
-          name: Atelier-Mada-Premium-3.0.0-API29-Release
-          path: app/build/outputs/apk/release/app-release.apk
+          name: Atelier-Mada-Premium-3.0.0-Livraison-API29
+          path: |
+            release/Atelier_Mada_Premium_3.0.0.html
+            release/Atelier_Mada_Premium_3.0.0_API29_Release.apk
+            release/Atelier_Mada_Premium_3.0.0_Source.zip
           if-no-files-found: error
