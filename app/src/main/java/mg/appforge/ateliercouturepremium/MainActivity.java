@@ -1,6 +1,11 @@
 package mg.appforge.ateliercouturepremium;
 
 import android.app.Activity;
+import android.content.Context;
+import android.print.PrintManager;
+import android.print.PrintDocumentAdapter;
+import android.print.PrintAttributes;
+import android.webkit.JavascriptInterface;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.net.Uri;
@@ -17,6 +22,20 @@ public class MainActivity extends Activity {
     private static final int FILE_CHOOSER_REQUEST_CODE = 4102;
     private WebView webView;
     private ValueCallback<Uri[]> filePathCallback;
+
+    private void printWebView(WebView target) {
+        runOnUiThread(() -> {
+            PrintManager manager = (PrintManager) getSystemService(Context.PRINT_SERVICE);
+            if (manager == null || target == null) return;
+            PrintDocumentAdapter adapter = target.createPrintDocumentAdapter("Atelier Mada Premium");
+            PrintAttributes attributes = new PrintAttributes.Builder()
+                .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
+                .setResolution(new PrintAttributes.Resolution("atelier", "Atelier", 300, 300))
+                .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
+                .build();
+            manager.print("Atelier Mada Premium", adapter, attributes);
+        });
+    }
 
     private void openExternal(Uri uri) {
         try {
@@ -76,7 +95,11 @@ public class MainActivity extends Activity {
 
             @Override public boolean onCreateWindow(WebView view, boolean isDialog, boolean isUserGesture, Message resultMsg) {
                 WebView popup = new WebView(MainActivity.this);
-                WebSettings popupSettings = popup.getSettings();
+                popup.addJavascriptInterface(new Object() {
+                    @JavascriptInterface public void print() { printWebView(popup); }
+                }, "AtelierPrint");
+                popup.evaluateJavascript("window.print=function(){AtelierPrint.print();}", null);
+                popupSettings = popup.getSettings();
                 popupSettings.setJavaScriptEnabled(true);
                 popupSettings.setDomStorageEnabled(true);
                 popup.setWebViewClient(new WebViewClient() {
