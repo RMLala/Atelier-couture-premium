@@ -40,6 +40,12 @@ assert.equal(restored.atelier.logo, local.atelier.logo, 'Local logo must survive
 assert.equal(restored.orders[0].photo, local.orders[0].photo, 'Local order photo must survive a Cloud restore on the same device.');
 console.log('Cloud media tests passed: images excluded from Cloud payload, local images preserved on same-device restore.');
 
+const mainActivity = readFileSync('app/src/main/java/mg/appforge/ateliercouturepremium/MainActivity.java', 'utf8');
+assert.match(mainActivity, /ACTION_CREATE_DOCUMENT/, 'Android must provide a document-picker backup destination.');
+assert.match(mainActivity, /BACKUP_CREATE_REQUEST_CODE/, 'Android backup save result must be handled.');
+assert.match(mainActivity, /MAX_BACKUP_BYTES/, 'Android backup size must be bounded.');
+assert.ok(html.includes('window.AtelierBackup?.saveBase64'), 'HTML must call the Android backup bridge when available.');
+assert.ok(html.includes('navigator.share'), 'HTML must retain Web Share fallback for browsers.');
 const gradle = readFileSync('app/build.gradle', 'utf8');
 assert.match(gradle, /targetSdk\s+29/, 'Android targetSdk must remain API 29.');
 assert.match(gradle, /versionName\s+'3\.0\.0'/, 'Android versionName must be 3.0.0.');
