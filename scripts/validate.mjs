@@ -33,6 +33,7 @@ assert.ok(html.includes('mobile-more-grid') && html.includes('data-more-toggle')
 assert.ok(html.includes("document.addEventListener('click'"), 'Delegated click handling must support controls inserted after render.');
 assert.ok(html.includes('const iconPaths=') && html.includes('function iconSvg('), 'Navigation and actions must use the internal SVG icon set.');
 assert.ok(html.includes("$('#mbody').querySelectorAll('button').forEach(b=>b.type='button')"), 'Modal action buttons must not accidentally submit the enclosing form.');
+assert.ok(html.includes("$('#form').onsubmit=e=>{e.preventDefault();$('#save').click()}"), 'Enter key in a modal form must use the validated Save action.');
 
 const actionBlock = html.slice(html.indexOf('function action(a,i){'), html.indexOf("$('#lang').onclick"));
 const staticActions = [...new Set([...html.matchAll(/data-a="([^"]+)"/g)].map(match => match[1]).filter(name => !name.includes("'+")))];
