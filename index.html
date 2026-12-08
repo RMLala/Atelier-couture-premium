@@ -7,14 +7,17 @@
 <script>
 (()=>{'use strict';
 const $=s=>document.querySelector(s),id=()=>crypto.randomUUID(),today=()=>new Date().toISOString().slice(0,10),money=n=>new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0}).format(+n||0)+' Ar',esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const menu=[['dashboard','⌂','Tableau de bord','Fijerena'],['clients','♙','Clients','Mpanjifa'],['orders','▤','Commandes','Kaomandy'],['measurements','⌁','Mensurations','Refy'],['catalog','▧','Catalogue','Katalaogy'],['stock','▦','Stock','Tahiry'],['suppliers','♧','Fournisseurs','Mpamatsy'],['purchases','▣','Achats','Fividianana'],['cash','◉','Caisse','Vola'],['backup','⇩','Sauvegarde','Backup'],['settings','⚙','Paramètres','Fikirana']];
+const menu=[['dashboard','⌂','Tableau de bord','Fijerena'],['clients','♙','Clients','Mpanjifa'],['orders','▤','Commandes','Kaomandy'],['measurements','⌁','Mensurations','Refy'],['catalog','▧','Catalogue','Katalaogy'],['stock','▦','Stock','Tahiry'],['suppliers','♧','Fournisseurs','Mpamatsy'],['purchases','▣','Achats','Fividianana'],['cash','◉','Caisse','Vola'],['license','◇','Licence & Cloud','Fahazoan-dalana'],['backup','⇩','Sauvegarde','Backup'],['settings','⚙','Paramètres','Fikirana']];
 const dict={fr:{today:'Aujourd’hui à l’atelier',clients:'Clients',orders:'Commandes',measurements:'Mensurations',catalog:'Catalogue',stock:'Stock',cash:'Caisse',backup:'Sauvegarde',settings:'Paramètres',new:'Nouveau',name:'Nom complet',phone:'Téléphone',address:'Adresse',notes:'Notes',save:'Enregistrer',cancel:'Annuler',search:'Rechercher…',client:'Client',garment:'Vêtement',mode:'Mode',price:'Prix convenu',deposit:'Acompte',date:'Date',status:'Statut',balance:'Solde',amount:'Montant',method:'Mode de paiement',description:'Description',quantity:'Quantité',unit:'Unité',threshold:'Seuil alerte',product:'Article',empty:'Aucune donnée enregistrée.',received:'Encaissements',expenses:'Dépenses',sales:'Commandes confirmées',pending:'Soldes à recevoir',newClient:'Nouveau client',newOrder:'Nouvelle commande',newItem:'Nouvel article',newStock:'Nouvel article stock',newMeasure:'Nouvelle mensuration',newExpense:'Nouvelle dépense',tailored:'Sur mesure',ready:'Prêt-à-porter',quote:'Devis',progress:'En cours',cutting:'En coupe',fitting:'Essayage',finish:'Finition',delivered:'Livrée',all:'Tous',export:'Exporter JSON',import:'Importer JSON',replace:'Remplacer les données',merge:'Fusionner les données',demo:'Charger exemples',legal:'Mentions légales facultatives',atelier:'Nom de l’atelier',language:'Langue',modeAll:'Les deux modes',todayTasks:'À suivre aujourd’hui',overdue:'Livraisons en retard',recent:'Commandes récentes',cashBalance:'Solde caisse'},mg:{today:'Ny asa anio',clients:'Mpanjifa',orders:'Kaomandy',measurements:'Refy',catalog:'Katalaogy',stock:'Tahiry',cash:'Vola',backup:'Tahiry kopia',settings:'Fikirana',new:'Vaovao',name:'Anarana',phone:'Finday',address:'Adiresy',notes:'Fanamarihana',save:'Tehirizo',cancel:'Aoka',search:'Hitady…',client:'Mpanjifa',garment:'Akanjo',mode:'Karazana',price:'Vidiny',deposit:'Acompte',date:'Daty',status:'Sata',balance:'Ambiny',amount:'Vola',method:'Fomba fandoavana',description:'Fanazavana',quantity:'Isany',unit:'Vondrona',threshold:'Fetra fanairana',product:'Entana',empty:'Mbola tsy misy angona.',received:'Vola voaray',expenses:'Fandaniana',sales:'Kaomandy voamarina',pending:'Ambiny horaisina',newClient:'Mpanjifa vaovao',newOrder:'Kaomandy vaovao',newItem:'Entana vaovao',newStock:'Tahiry vaovao',newMeasure:'Refy vaovao',newExpense:'Fandaniana vaovao',tailored:'Zairina araka refy',ready:'Vonona amidy',quote:'Devis',progress:'Eo am-panamboarana',cutting:'Fanapahana',fitting:'Fitsapana',finish:'Famaranana',delivered:'Natolotra',all:'Rehetra',export:'Hamoaka JSON',import:'Hanafatra JSON',replace:'Soloina daholo',merge:'Atambatra',demo:'Hampiditra ohatra',legal:'Laharana ara-dalàna',atelier:'Anaran’ny atelier',language:'Fiteny',modeAll:'Izy roa',todayTasks:'Asa anio',overdue:'Fanaterana tara',recent:'Kaomandy farany',cashBalance:'Ambim-bola'}};
 let lang='fr',theme='light',page='dashboard',db,data;
+let appForgeClient=null,appForgeLicenseState={state:'unverified',active:null,error:'Vérification non effectuée',expiresAt:null,kind:null},appForgeCloudState={state:'idle'};
+const APPFORGE_PRODUCT_ID='ATELIERCOUTUREPREMIUM';
+const APPFORGE_API='https://appforge-license-api.lalainaadclick.workers.dev';
 const t=k=>dict[lang][k]||dict.fr[k]||k;
 const fresh=()=>({schemaVersion:2,atelier:{name:'Mon Atelier',phone:'',address:'',nif:'',stat:'',rcs:'',tva:''},settings:{language:'fr',theme:'light',mode:'both',measurementTemplates:{'Femme':['Poitrine','Taille','Hanches','Longueur dos','Manche','Longueur pantalon','Carrure','Cou'],'Homme':['Tour poitrine','Tour taille','Hanches','Carrure','Longueur manche','Longueur pantalon','Cou'],'Enfant':['Poitrine','Taille','Hanches','Longueur dos','Manche','Longueur pantalon'],'Personnalisé':['Poitrine','Taille','Hanches']}},clients:[],orders:[],measurements:[],fittings:[],catalog:[],stock:[],cash:[],stockMoves:[],stockPlans:[],stockConsumptions:[],suppliers:[],purchases:[],purchasePayments:[],documents:[],dailyClosings:[],docCounters:{}});
 async function openDB(){return new Promise((ok,no)=>{let r=indexedDB.open('AtelierMadaPremium',1);r.onupgradeneeded=()=>r.result.createObjectStore('app');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
 async function load(){db=await openDB();return new Promise((ok,no)=>{let r=db.transaction('app').objectStore('app').get('state');r.onsuccess=()=>{let v=r.result||fresh();for(let k of ['clients','orders','measurements','fittings','catalog','stock','cash','stockMoves','stockPlans','stockConsumptions','suppliers','purchases','purchasePayments','documents','dailyClosings'])if(!Array.isArray(v[k]))v[k]=[];v.schemaVersion=Math.max(1,+v.schemaVersion||1);v.docCounters=v.docCounters&&typeof v.docCounters==='object'?v.docCounters:{};v.atelier={...fresh().atelier,...(v.atelier||{})};v.settings={...fresh().settings,...(v.settings||{})};v.settings.measurementTemplates={...fresh().settings.measurementTemplates,...(v.settings.measurementTemplates||{})};ok(v)};r.onerror=()=>no(r.error)})}
-async function save(){return new Promise((ok,no)=>{let tx=db.transaction('app','readwrite');tx.objectStore('app').put(data,'state');tx.oncomplete=ok;tx.onerror=()=>no(tx.error)})}
+async function save(){return new Promise((ok,no)=>{let tx=db.transaction('app','readwrite');tx.objectStore('app').put(data,'state');tx.oncomplete=()=>{ok();try{appForgeClient?.notifyLocalChange('default')}catch(e){console.warn('AppForge sync schedule:',e)}};tx.onerror=()=>no(tx.error)})}
 function toast(s){$('#toast').textContent=s;$('#toast').classList.add('show');setTimeout(()=>$('#toast').classList.remove('show'),2200)}
 function paid(o){return data.cash.filter(x=>x.orderId===o.id&&x.kind==='in').reduce((a,x)=>a+ +x.amount,0)}function balance(o){return Math.max(0,+o.price-paid(o))}
 function cname(i){return data.clients.find(c=>c.id===i)?.name||'—'}
@@ -36,8 +39,27 @@ if(p==='measurements'){items=data.measurements.filter(x=>cname(x.clientId).toLow
 if(p==='cash'){items=data.cash.filter(x=>(x.description+' '+x.method+' '+(x.category||'')).toLowerCase().includes(query));head=[t('date'),t('description'),'Catégorie',t('method'),'Type',t('amount'),'Justificatif'];rows=items.map(x=>'<tr><td>'+esc(x.date)+'</td><td>'+esc(x.description)+'</td><td>'+esc(x.category|| (x.kind==='in'?'Encaissement':'Autre sortie'))+'</td><td>'+esc(x.method||'—')+'</td><td><span class="pill">'+(x.kind==='in'?'Entrée':'Sortie')+'</span></td><td>'+money(x.amount)+'</td><td>'+(x.kind==='in'&&x.receiptId?'<button class="btn" data-a="receipt" data-id="'+x.id+'">Reçu</button>':'—')+'</td></tr>')}
 let labels={clients:t('clients'),orders:t('orders'),catalog:t('catalog'),stock:t('stock'),suppliers:'Fournisseurs',purchases:'Achats',measurements:t('measurements'),cash:t('cash')},act={clients:'client',orders:'order',catalog:'item',stock:'stock',suppliers:'supplier',purchases:'purchase',measurements:'measure',cash:'expense'};return hero(labels[p],items.length+' enregistrement(s)',btnAction(act[p],t('new'))+(p==='measurements'?' <button class="btn" data-a="measure-templates">Gérer les modèles</button>':'')+(p==='cash'?' <button class="btn primary" data-a="close-day">Clôturer la journée</button>':''))+(p==='cash'?cashReconciliation():'')+'<section class="card"><div class="toolbar"><input class="search" id="search" placeholder="'+t('search')+'" value="'+esc(query)+'"></div>'+table(head,rows)+'</section>'}
 function backup(){return hero(t('backup'),'Export et restauration avec contrôle de structure.')+'<div class="grid cols"><section class="card"><h3>Exporter</h3><p class="muted">Copie JSON versionnée de l’ensemble des données locales.</p><button class="btn primary" data-a="export">'+t('export')+'</button></section><section class="card"><h3>Importer</h3><div class="field"><label>Fichier JSON</label><input id="file" type="file" accept=".json,application/json"></div><button class="btn" data-a="replace">'+t('replace')+'</button> <button class="btn" data-a="merge">'+t('merge')+'</button></section></div><div class="notice">La sauvegarde cloud et la synchronisation multi-appareils ne sont pas activées ici. Gardez une copie sur un autre support.</div>'}
-function settings(){return hero(t('settings'),'Configuration de votre atelier.')+'<section class="card"><form id="settingsForm"><div class="formgrid">'+field(t('atelier'),'name','text',data.atelier.name)+field(t('phone'),'phone','tel',data.atelier.phone)+field(t('address'),'address','text',data.atelier.address)+field('NIF','nif','text',data.atelier.nif)+field('STAT','stat','text',data.atelier.stat)+field('RCS','rcs','text',data.atelier.rcs)+field('TVA','tva','text',data.atelier.tva)+'<div class="field"><label>'+t('language')+'</label><select name="language"><option value="fr" '+(lang==='fr'?'selected':'')+'>Français</option><option value="mg" '+(lang==='mg'?'selected':'')+'>Malagasy</option></select></div><div class="field"><label>'+t('mode')+'</label><select name="mode"><option value="both" '+(data.settings.mode==='both'?'selected':'')+'>Sur mesure + prêt-à-porter</option><option value="tailored" '+(data.settings.mode==='tailored'?'selected':'')+'>Sur mesure</option><option value="ready" '+(data.settings.mode==='ready'?'selected':'')+'>Prêt-à-porter</option></select></div></div><button class="btn primary">'+t('save')+'</button> <button class="btn" type="button" data-a="demo">'+t('demo')+'</button> <button class="btn danger" type="button" data-a="clear-demo">Supprimer les exemples</button></form></section><div class="notice">Licence : aucune activation locale fictive. La vérification serveur sera raccordée à l’intégration AppForge V3. Les données restent accessibles hors connexion.</div>'}
-function render(){nav();let names={dashboard:'Tableau de bord',clients:t('clients'),orders:t('orders'),measurements:t('measurements'),catalog:t('catalog'),stock:t('stock'),suppliers:'Fournisseurs',purchases:'Achats',cash:t('cash'),backup:t('backup'),settings:t('settings')};$('#title').textContent=names[page];$('#view').innerHTML=page==='dashboard'?dashboard():page==='backup'?backup():page==='settings'?settings():list(page);document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{page=b.dataset.p;query='';render()});document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>action(b.dataset.a,b.dataset.id));let s=$('#search');if(s)s.oninput=()=>{query=s.value;let pos=s.selectionStart;render();$('#search').focus();$('#search').setSelectionRange(pos,pos)};let f=$('#settingsForm');if(f)f.onsubmit=async e=>{e.preventDefault();let d=Object.fromEntries(new FormData(f));data.atelier={...data.atelier,name:d.name,phone:d.phone,address:d.address,nif:d.nif,stat:d.stat,rcs:d.rcs,tva:d.tva};data.settings.mode=d.mode;lang=d.language;data.settings.language=lang;await save();render();toast('Paramètres enregistrés')}}
+function settings(){return hero(t('settings'),'Configuration de votre atelier.')+'<section class="card"><form id="settingsForm"><div class="formgrid">'+field(t('atelier'),'name','text',data.atelier.name)+field(t('phone'),'phone','tel',data.atelier.phone)+field(t('address'),'address','text',data.atelier.address)+field('NIF','nif','text',data.atelier.nif)+field('STAT','stat','text',data.atelier.stat)+field('RCS','rcs','text',data.atelier.rcs)+field('TVA','tva','text',data.atelier.tva)+'<div class="field"><label>'+t('language')+'</label><select name="language"><option value="fr" '+(lang==='fr'?'selected':'')+'>Français</option><option value="mg" '+(lang==='mg'?'selected':'')+'>Malagasy</option></select></div><div class="field"><label>'+t('mode')+'</label><select name="mode"><option value="both" '+(data.settings.mode==='both'?'selected':'')+'>Sur mesure + prêt-à-porter</option><option value="tailored" '+(data.settings.mode==='tailored'?'selected':'')+'>Sur mesure</option><option value="ready" '+(data.settings.mode==='ready'?'selected':'')+'>Prêt-à-porter</option></select></div></div><button class="btn primary">'+t('save')+'</button> <button class="btn" type="button" data-a="demo">'+t('demo')+'</button> <button class="btn danger" type="button" data-a="clear-demo">Supprimer les exemples</button></form></section><div class="notice">Les données de l’atelier sont conservées localement. La licence et la synchronisation cloud sont gérées dans le module Licence & Cloud.</div>'}
+
+function appForgeStatusText(s){if(s.state==='trial')return 'Essai 72 h actif';if(s.state==='licensed')return 'Licence active';if(s.state==='revoked')return 'Licence révoquée';if(s.state==='unlicensed')return 'Aucune licence activée';if(s.state==='offline')return 'Hors connexion — vérification nécessaire';if(s.state==='error'||s.state==='verification-pending')return 'Vérification impossible';if(s.state==='activating')return 'Activation en cours';return 'En attente de vérification'}
+function appForgeExpiry(s){if(!s.expiresAt)return 'Non communiquée par le serveur';let d=new Date(s.expiresAt);if(Number.isNaN(d.getTime()))return '—';let r=Math.max(0,d.getTime()-Date.now()),h=Math.floor(r/3600000),m=Math.floor(r%3600000/60000);return d.toLocaleString('fr-FR')+' · '+h+' h '+m+' min restantes'}
+function initAppForgeLicense(){
+ try{appForgeClient=AppForgeCloudSync.create({apiBase:APPFORGE_API,productId:APPFORGE_PRODUCT_ID,
+  data:{getSnapshot:async()=>JSON.parse(JSON.stringify(data)),applySnapshot:async snapshot=>{if(!snapshot||typeof snapshot!=='object'||Array.isArray(snapshot))throw Error('La sauvegarde Cloud est invalide.');let v={...fresh(),...snapshot};for(let k of ['clients','orders','measurements','fittings','catalog','stock','cash','stockMoves','stockPlans','stockConsumptions','suppliers','purchases','purchasePayments','documents','dailyClosings'])if(!Array.isArray(v[k]))v[k]=[];v.atelier={...fresh().atelier,...(v.atelier||{})};v.settings={...fresh().settings,...(v.settings||{})};v.settings.measurementTemplates={...fresh().settings.measurementTemplates,...(v.settings.measurementTemplates||{})};v.docCounters=v.docCounters&&typeof v.docCounters==='object'?v.docCounters:{};v.schemaVersion=Math.max(2,+v.schemaVersion||2);data=v;await saveLocalOnly();}},
+  onStatus:s=>{appForgeCloudState={...appForgeCloudState,...s};if(page==='license')render()},
+  onLicenseRevoked:s=>{appForgeLicenseState={...s,kind:'revoked'};appForgeCloudState={state:'license-revoked'};if(page==='license')render()}
+ });appForgeClient.checkLicenseStatus({force:true}).then(s=>{appForgeLicenseState={...appForgeLicenseState,...s};if(page==='license')render()}).catch(e=>{appForgeLicenseState={state:'error',active:null,error:e.message};if(page==='license')render()})}
+ catch(e){appForgeLicenseState={state:'error',active:null,error:e.message}}
+}
+async function saveLocalOnly(){return new Promise((ok,no)=>{let tx=db.transaction('app','readwrite');tx.objectStore('app').put(data,'state');tx.oncomplete=ok;tx.onerror=()=>no(tx.error)})}
+async function activateAppForgeCode(){openModal('Activer une licence AppForge',field('Code de licence','code','text','')+'<p class="notice">Le code est vérifié directement par le serveur AppForge. Aucun compte client ni mot de passe n’est demandé.</p>',async d=>{if(!d.code.trim())throw Error('Saisis le code de licence.');if(!appForgeClient)throw Error('Le module AppForge ne peut pas être initialisé.');let r=await appForgeClient.activate(d.code);appForgeLicenseState={state:'licensed',active:true,kind:r.kind||'licensed',expiresAt:r.expiresAt||null,error:null};appForgeCloudState=r.sync||{state:'ready'};toast('Licence vérifiée par AppForge')})}
+async function startAppForgeTrial(){if(!appForgeClient){toast('Module AppForge indisponible.');return}try{let r=await appForgeClient.startTrial();appForgeLicenseState={state:'trial',active:true,kind:'trial',expiresAt:r.expiresAt,error:null};appForgeCloudState=r.sync||{state:'ready'};toast('Essai activé par le serveur jusqu’au '+appForgeExpiry(appForgeLicenseState));render()}catch(e){appForgeLicenseState={state:'error',active:false,error:e.message};toast('Activation impossible : '+e.message);render()}}
+async function checkAppForgeLicense(){try{if(!appForgeClient)throw Error('Module AppForge indisponible.');appForgeLicenseState={...appForgeLicenseState,...await appForgeClient.checkLicenseStatus({force:true})};toast(appForgeStatusText(appForgeLicenseState))}catch(e){appForgeLicenseState={state:'error',active:null,error:e.message};toast('Vérification impossible : '+e.message)}render()}
+async function syncAppForgeCloud(){if(!appForgeClient){toast('Module AppForge indisponible.');return}try{let r=await appForgeClient.sync({forceLicenseCheck:true});appForgeCloudState=r;if(r.state==='remote-available'||r.state==='conflict')toast('Un choix est nécessaire : données locales ou Cloud.');else toast(r.state==='synced'?'Synchronisation terminée.':r.state==='offline'?'Hors connexion.':r.error||'État Cloud : '+r.state)}catch(e){appForgeCloudState={state:'error',error:e.message};toast('Synchronisation impossible : '+e.message)}render()}
+async function chooseAppForgeLocal(){if(!appForgeClient)return;try{let r=await appForgeClient.chooseLocal();appForgeCloudState=r;toast('Données locales envoyées vers le Cloud.')}catch(e){appForgeCloudState={state:'error',error:e.message};toast(e.message)}render()}
+async function chooseAppForgeRemote(){if(!appForgeClient)return;let yes=window.confirm('Remplacer les données locales par la sauvegarde Cloud ? Une copie JSON de sécurité sera téléchargée avant le remplacement.');if(!yes)return;try{let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Atelier-Mada-avant-restauration-'+today()+'.json';a.click();URL.revokeObjectURL(url);let r=await appForgeClient.chooseRemote();appForgeCloudState=r;toast('Sauvegarde Cloud restaurée.')}catch(e){appForgeCloudState={state:'error',error:e.message};toast('Restauration impossible : '+e.message)}render()}
+function licensePage(){let s=appForgeLicenseState||{},active=s.active===true||s.state==='trial'||s.state==='licensed',cs=appForgeCloudState||{},cloudState=cs.state||'idle';let cloudLabel=({idle:'Pas encore synchronisé',syncing:'Synchronisation en cours',synced:'Synchronisé', 'remote-available':'Sauvegarde Cloud disponible',conflict:'Conflit à résoudre',offline:'Hors connexion','choice-required':'Choix requis','error':'Erreur Cloud','license-revoked':'Licence révoquée'})[cloudState]||cloudState;return hero('Licence & Cloud','Licence serveur AppForge V3 et sauvegarde de vos données.')+'<section class="card"><div class="section"><h3>Licence AppForge V3</h3><span class="pill '+(active?'good':'warn')+'">'+esc(appForgeStatusText(s))+'</span></div><div class="grid kpis"><div><div class="klabel">Application</div><b>Atelier Mada Premium 3.0.0</b></div><div><div class="klabel">Type</div><b>'+esc(s.kind==='trial'?'Essai 72 h':s.state==='licensed'?'Licence commerciale':'Non confirmé')+'</b></div><div><div class="klabel">Expiration</div><b>'+esc(appForgeExpiry(s))+'</b></div><div><div class="klabel">Product ID</div><b>'+APPFORGE_PRODUCT_ID+'</b></div></div><p class="notice">La vérification est effectuée par AppForge. Le compteur d’essai ne démarre qu’après acceptation serveur. En cas de panne réseau, les données locales restent accessibles ; une absence de vérification ne vaut pas activation.</p><p class="notice" '+(s.error?'':'hidden')+'>'+esc(s.error||'')+'</p><div class="toolbar"><button class="btn" data-a="license-check">Vérifier la licence</button><button class="btn" data-a="license-trial" '+(active?'disabled':'')+'>Démarrer l’essai 72 h</button><button class="btn primary" data-a="license-activate">Activer avec un code</button></div></section><section class="card"><div class="section"><h3>AppForge Cloud</h3><span class="pill '+(cloudState==='synced'?'good':'warn')+'">'+esc(cloudLabel)+'</span></div><div class="grid kpis"><div><div class="klabel">État</div><b>'+esc(cloudLabel)+'</b></div><div><div class="klabel">Dernière révision</div><b>'+esc(cs.revision??cs.remoteRevision??'—')+'</b></div><div><div class="klabel">Direction</div><b>'+esc(cs.direction||'—')+'</b></div><div><div class="klabel">Données locales</div><b>IndexedDB · disponibles hors ligne</b></div></div><p class="notice">'+esc(cs.error||'La synchronisation ne remplace jamais silencieusement les données locales : en cas de première sauvegarde distante ou de conflit, choisis explicitement la source à conserver.')+'</p><div class="toolbar"><button class="btn primary" data-a="cloud-sync" '+(active?'':'disabled')+'>Synchroniser maintenant</button><button class="btn" data-a="cloud-local" '+(active?'':'disabled')+'>Envoyer les données locales</button><button class="btn" data-a="cloud-remote" '+(active?'':'disabled')+'>Restaurer depuis Cloud</button></div></section><section class="card"><h3>AppForge Studio</h3><p>Made in Madagascar · Support : lalainaadclick@gmail.com</p><p class="muted">Les données de l’atelier restent accessibles localement. Le serveur central contrôle les droits de licence et l’accès Cloud.</p></section>'}
+\nfunction render(){nav();let names={dashboard:'Tableau de bord',clients:t('clients'),orders:t('orders'),measurements:t('measurements'),catalog:t('catalog'),stock:t('stock'),suppliers:'Fournisseurs',purchases:'Achats',cash:t('cash'),license:'Licence & Cloud',backup:t('backup'),settings:t('settings')};$('#title').textContent=names[page];$('#view').innerHTML=page==='dashboard'?dashboard():page==='backup'?backup():page==='settings'?settings():page==='license'?licensePage():list(page);document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{page=b.dataset.p;query='';render()});document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>action(b.dataset.a,b.dataset.id));let s=$('#search');if(s)s.oninput=()=>{query=s.value;let pos=s.selectionStart;render();$('#search').focus();$('#search').setSelectionRange(pos,pos)};let f=$('#settingsForm');if(f)f.onsubmit=async e=>{e.preventDefault();let d=Object.fromEntries(new FormData(f));data.atelier={...data.atelier,name:d.name,phone:d.phone,address:d.address,nif:d.nif,stat:d.stat,rcs:d.rcs,tva:d.tva};data.settings.mode=d.mode;lang=d.language;data.settings.language=lang;await save();render();toast('Paramètres enregistrés')}}
 function formClient(){formOpen(t('newClient'),field(t('name'),'name')+field(t('phone'),'phone','tel','')+field('Téléphone secondaire','phone2','tel','')+field(t('address'),'address')+field('Préférences','preferences')+field(t('notes'),'notes','textarea',''),d=>{if(!d.name.trim())throw Error('Nom obligatoire');if(d.phone&&data.clients.some(c=>c.phone===d.phone))throw Error('Ce numéro existe déjà.');data.clients.push({id:id(),...d,created:new Date().toISOString()})})}
 function formOrder(){if(!data.clients.length){toast('Ajoutez d’abord un client.');return}let opts=data.clients.map(c=>'<option value="'+c.id+'">'+esc(c.name)+'</option>').join('');formOpen(t('newOrder'),field(t('client'),'clientId','select','',opts)+field(t('garment'),'garment')+field(t('mode'),'mode','select','', '<option value="tailored">'+t('tailored')+'</option><option value="ready">'+t('ready')+'</option>')+field(t('price'),'price','number','')+field(t('deposit'),'deposit','number','0')+field('Essayage','fitting','date',today())+field('Livraison','due','date',today()),d=>{let p=+d.price,dep=+d.deposit;if(!d.garment.trim()||p<=0||dep<0||dep>p)throw Error('Montant ou vêtement invalide.');let o={id:id(),ref:'CMD-'+new Date().getFullYear()+'-'+String(data.orders.length+1).padStart(4,'0'),clientId:d.clientId,garment:d.garment,mode:d.mode,price:p,status:'En attente',fitting:d.fitting,due:d.due,created:new Date().toISOString()};data.orders.push(o);if(dep){let paymentId=id(),payment={id:paymentId,orderId:o.id,kind:'in',amount:dep,date:today(),method:'Espèces',description:'Acompte '+o.ref};data.cash.push(payment);let c=data.clients.find(x=>x.id===o.clientId)||{},receipt={id:id(),type:'REC',number:nextDocumentNumber('REC'),paymentId,orderId:o.id,issuedAt:new Date().toISOString(),snapshot:{atelier:{...data.atelier},client:{name:c.name||'',phone:c.phone||'',address:c.address||''},orderRef:o.ref,amount:dep,date:today(),method:'Espèces',description:payment.description}};data.documents.push(receipt);payment.receiptId=receipt.id}})}
 function formOpen(title,body,fn){openModal(title,body,async d=>{await fn(d)})}
@@ -75,8 +97,378 @@ function exportData(){let blob=new Blob([JSON.stringify({app:'Atelier Mada Premi
 async function importData(mode){let file=$('#file')?.files?.[0];if(!file){toast('Choisissez un fichier JSON.');return}try{let x=JSON.parse(await file.text());if(x.app!=='Atelier Mada Premium'||!x.data||!Array.isArray(x.data.clients)||!Array.isArray(x.data.orders))throw Error('Fichier non reconnu : clients et commandes doivent être présents.');let incoming=x.data;for(let k of ['measurements','fittings','catalog','stock','cash','stockMoves','stockPlans','stockConsumptions','suppliers','purchases','purchasePayments','documents','dailyClosings'])if(!Array.isArray(incoming[k]))incoming[k]=[];incoming.settings={...fresh().settings,...(incoming.settings||{})};incoming.settings.measurementTemplates={...fresh().settings.measurementTemplates,...(incoming.settings.measurementTemplates||{})};incoming.docCounters=incoming.docCounters&&typeof incoming.docCounters==='object'?incoming.docCounters:{};if(mode==='replace'){openModal('Confirmer le remplacement','<p><b>Attention :</b> toutes les données actuellement présentes sur cet appareil seront remplacées par celles du fichier sélectionné.</p><p>Une copie de sécurité JSON sera téléchargée avant le remplacement. Vérifiez que le navigateur autorise le téléchargement.</p><p class="muted">Cette opération ne peut pas être annulée automatiquement.</p>',async()=>{});$('#mfoot').innerHTML='<button class="btn" id="cancelRestore">Annuler</button><button class="btn danger" id="confirmRestore">Télécharger la sécurité et remplacer</button>';$('#cancelRestore').onclick=close;$('#confirmRestore').onclick=async()=>{try{exportData();data={...fresh(),...incoming,atelier:{...fresh().atelier,...(incoming.atelier||{})},settings:{...fresh().settings,...(incoming.settings||{})}};await save();close();render();toast('Restauration terminée')}catch(e){toast('Restauration impossible : '+e.message)}};return}else{let conflicts=0;for(let k of ['clients','orders','measurements','catalog','stock','cash','stockMoves','stockPlans','stockConsumptions','suppliers','purchases','purchasePayments','documents','dailyClosings']){let seen=new Set(data[k].map(v=>v.id));(incoming[k]||[]).forEach(v=>{if(seen.has(v.id))conflicts++;else data[k].push(v)})}data.docCounters={...data.docCounters,...incoming.docCounters};toast('Fusion effectuée · doublons ignorés : '+conflicts);await save();render();toast('Import terminé')}}catch(e){toast('Import impossible : '+e.message)}}
 function demo(){if(data.clients.some(x=>x.isDemo)){toast('Les données exemple existent déjà.');return}let c={id:id(),name:'Soa Randria',phone:'034 12 345 67',address:'Antananarivo',isDemo:true},d={id:id(),name:'Miora Rakoto',phone:'032 98 765 43',address:'Ambohibao',isDemo:true};data.clients.push(c,d);let o={id:id(),ref:'CMD-'+new Date().getFullYear()+'-DEMO',clientId:c.id,garment:'Robe de cérémonie',mode:'tailored',price:180000,status:'Essayage',fitting:today(),due:today(),created:new Date().toISOString(),isDemo:true};data.orders.push(o);data.cash.push({id:id(),orderId:o.id,kind:'in',amount:50000,date:today(),method:'MVola',description:'Acompte exemple',isDemo:true});data.stock.push({id:id(),name:'Coton imprimé',qty:18,unit:'m',threshold:5,isDemo:true});data.catalog.push({id:id(),name:'Robe simple',fabric:35000,labor:25000,other:5000,margin:40,price:91000,isDemo:true});save().then(()=>{render();toast('Exemples ajoutés')})}
 function clearDemo(){let count=['clients','orders','measurements','catalog','stock','cash','stockMoves'].reduce((n,k)=>n+data[k].filter(x=>x.isDemo).length,0);if(!count){toast('Aucune donnée exemple à supprimer.');return}openModal('Supprimer les données exemple','<p>Seules les données de démonstration identifiées seront supprimées ('+count+' enregistrements). Les données réelles seront conservées.</p>',async()=>{});$('#mfoot').innerHTML='<button class="btn" id="cancel">Annuler</button><button class="btn danger" id="confirmClear">Supprimer les exemples</button>';$('#cancel').onclick=close;$('#confirmClear').onclick=async()=>{let demoOrderIds=new Set(data.orders.filter(x=>x.isDemo).map(x=>x.id));for(let k of ['clients','orders','measurements','catalog','stock','cash','stockMoves'])data[k]=data[k].filter(x=>!x.isDemo&&!(k==='cash'&&demoOrderIds.has(x.orderId)));await save();close();render();toast('Données exemple supprimées')}}
-function action(a,i){if(a==='client')formClient();if(a==='order')formOrder();if(a==='detail')orderDetail(i);if(a==='item')addItem();if(a==='stock')addStock();if(a==='movement')stockMove(i);if(a==='supplier')addSupplier();if(a==='purchase')addPurchase();if(a==='purchase-detail')purchaseDetail(i);if(a==='supplier-detail')supplierDetail(i);if(a==='measure')addMeasure();if(a==='measure-templates')manageMeasureTemplates();if(a==='measure-copy'){let m=data.measurements.find(x=>x.id===i);if(m)addMeasure(m)}if(a==='measure-compare'){let m=data.measurements.find(x=>x.id===i);if(m)compareMeasures(m)}if(a==='expense')addExpense();if(a==='close-day')closeDay();if(a==='receipt')printReceipt(i);if(a==='export')exportData();if(a==='replace')importData('replace');if(a==='merge')importData('merge');if(a==='demo')demo();if(a==='clear-demo')clearDemo();if(a==='client-detail'){let c=data.clients.find(x=>x.id===i);let os=data.orders.filter(o=>o.clientId===i);openModal(c.name,'<p>'+esc(c.phone||'')+' · '+esc(c.address||'')+'</p>'+table(['Réf.','Vêtement','Prix','Solde'],os.map(o=>'<tr><td>'+esc(o.ref)+'</td><td>'+esc(o.garment)+'</td><td>'+money(o.price)+'</td><td>'+money(balance(o))+'</td></tr>')),()=>{})}if(a==='measure-detail'){let m=data.measurements.find(x=>x.id===i);openModal('Mensurations · '+cname(m.clientId),'<p>'+esc(m.template)+' · '+esc(m.date)+'</p>'+table(['Mesure','Valeur'],Object.entries(m.values).map(([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+v+' '+esc(m.unit||'cm')+'</td></tr>'))+'<div class="toolbar"><button class="btn" id="compareMeasure">Comparer à la prise précédente</button><button class="btn" id="copyMeasure">Copier ces valeurs</button><button class="btn" id="diagramMeasure">Schéma corporel</button></div>',()=>{});$('#compareMeasure').onclick=()=>compareMeasures(m);$('#copyMeasure').onclick=()=>addMeasure(m);$('#diagramMeasure').onclick=()=>openModal('Schéma corporel · '+cname(m.clientId),bodyDiagram(m),()=>{})}}
+function action(a,i){if(a==='client')formClient();if(a==='order')formOrder();if(a==='detail')orderDetail(i);if(a==='item')addItem();if(a==='stock')addStock();if(a==='movement')stockMove(i);if(a==='supplier')addSupplier();if(a==='purchase')addPurchase();if(a==='purchase-detail')purchaseDetail(i);if(a==='supplier-detail')supplierDetail(i);if(a==='measure')addMeasure();if(a==='measure-templates')manageMeasureTemplates();if(a==='measure-copy'){let m=data.measurements.find(x=>x.id===i);if(m)addMeasure(m)}if(a==='measure-compare'){let m=data.measurements.find(x=>x.id===i);if(m)compareMeasures(m)}if(a==='expense')addExpense();if(a==='close-day')closeDay();if(a==='license-activate')activateAppForgeCode();if(a==='license-trial')startAppForgeTrial();if(a==='license-check')checkAppForgeLicense();if(a==='cloud-sync')syncAppForgeCloud();if(a==='cloud-local')chooseAppForgeLocal();if(a==='cloud-remote')chooseAppForgeRemote();if(a==='receipt')printReceipt(i);if(a==='export')exportData();if(a==='replace')importData('replace');if(a==='merge')importData('merge');if(a==='demo')demo();if(a==='clear-demo')clearDemo();if(a==='client-detail'){let c=data.clients.find(x=>x.id===i);let os=data.orders.filter(o=>o.clientId===i);openModal(c.name,'<p>'+esc(c.phone||'')+' · '+esc(c.address||'')+'</p>'+table(['Réf.','Vêtement','Prix','Solde'],os.map(o=>'<tr><td>'+esc(o.ref)+'</td><td>'+esc(o.garment)+'</td><td>'+money(o.price)+'</td><td>'+money(balance(o))+'</td></tr>')),()=>{})}if(a==='measure-detail'){let m=data.measurements.find(x=>x.id===i);openModal('Mensurations · '+cname(m.clientId),'<p>'+esc(m.template)+' · '+esc(m.date)+'</p>'+table(['Mesure','Valeur'],Object.entries(m.values).map(([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+v+' '+esc(m.unit||'cm')+'</td></tr>'))+'<div class="toolbar"><button class="btn" id="compareMeasure">Comparer à la prise précédente</button><button class="btn" id="copyMeasure">Copier ces valeurs</button><button class="btn" id="diagramMeasure">Schéma corporel</button></div>',()=>{});$('#compareMeasure').onclick=()=>compareMeasures(m);$('#copyMeasure').onclick=()=>addMeasure(m);$('#diagramMeasure').onclick=()=>openModal('Schéma corporel · '+cname(m.clientId),bodyDiagram(m),()=>{})}}
 $('#lang').onclick=async()=>{lang=lang==='fr'?'mg':'fr';data.settings.language=lang;await save();render()};$('#theme').onclick=async()=>{theme=theme==='light'?'dark':'light';document.documentElement.dataset.theme=theme;data.settings.theme=theme;await save()};$('#modalbg').onclick=e=>{if(e.target===$('#modalbg'))close()};
-(async()=>{try{data=await load();lang=data.settings.language||'fr';theme=data.settings.theme||'light';document.documentElement.dataset.theme=theme;render()}catch(e){$('#view').innerHTML='<div class="card">Impossible de lire le stockage local IndexedDB. Ouvrez cette application dans un navigateur compatible.</div>';console.error(e)}})();
+(async()=>{try{data=await load();lang=data.settings.language||'fr';theme=data.settings.theme||'light';document.documentElement.dataset.theme=theme;initAppForgeLicense();render()}catch(e){$('#view').innerHTML='<div class="card">Impossible de lire le stockage local IndexedDB. Ouvrez cette application dans un navigateur compatible.</div>';console.error(e)}})();
+/*
+ * AppForge Cloud client bridge
+ * No customer account, email, password, or organization is used.
+ * The entitlement is issued by /v1/activate or /v1/trial and scoped by the Worker.
+ */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  if (root) root.AppForgeCloudSync = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  const VERSION = 1;
+  const jsonClone = value => JSON.parse(JSON.stringify(value));
+  const stable = value => {
+    if (Array.isArray(value)) return '[' + value.map(stable).join(',') + ']';
+    if (value && typeof value === 'object') return '{' + Object.keys(value).sort().map(k => JSON.stringify(k) + ':' + stable(value[k])).join(',') + '}';
+    return JSON.stringify(value);
+  };
+  const base64 = bytes => {
+    let binary = '';
+    for (const byte of new Uint8Array(bytes)) binary += String.fromCharCode(byte);
+    return btoa(binary);
+  };
+  async function fingerprint(value) {
+    if (!globalThis.crypto?.subtle) throw new Error('Le chiffrement WebCrypto requis pour la synchronisation est indisponible.');
+    return base64(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(stable(value))));
+  }
+  function randomId() {
+    if (crypto.randomUUID) return crypto.randomUUID();
+    const bytes = crypto.getRandomValues(new Uint8Array(24));
+    return Array.from(bytes, x => x.toString(16).padStart(2, '0')).join('');
+  }
+  function localStorageAdapter(storage) {
+    return {
+      get: async key => storage.getItem(key),
+      set: async (key, value) => storage.setItem(key, value),
+      remove: async key => storage.removeItem(key)
+    };
+  }
+
+  class AppForgeCloudSync {
+    constructor(options = {}) {
+      const productId = String(options.productId || '').trim().toUpperCase();
+      if (!/^[A-Z0-9_-]{3,40}$/.test(productId)) throw new Error('Identifiant produit AppForge invalide.');
+      const apiBase = String(options.apiBase || '').trim().replace(/\/$/, '');
+      if (!/^https:\/\//i.test(apiBase)) throw new Error('L’URL HTTPS du Worker AppForge Licence est requise.');
+      this.productId = productId;
+      this.apiBase = apiBase;
+      this.fetcher = options.fetch || globalThis.fetch?.bind(globalThis);
+      if (!this.fetcher) throw new Error('Fetch est indisponible dans cet environnement.');
+      this.store = options.store || localStorageAdapter(options.storage || globalThis.localStorage);
+      if (!this.store?.get || !this.store?.set) throw new Error('Fournis un stockage persistant avec get/set (Keystore Android recommandé).');
+      this.isOnline = options.isOnline || (() => globalThis.navigator?.onLine !== false);
+      this.installKey = options.installKey || 'appforge-install-v1:' + productId;
+      this.entitlementKey = options.entitlementKey || 'appforge-cloud-entitlement-v1:' + productId;
+      this.hooks = options.data || null;
+      this.onStatus = options.onStatus || (() => {});
+      this.onLicenseRevoked = options.onLicenseRevoked || (() => {});
+      this._lastStatusVerifiedAt = 0;
+      this._statusCheckMaxAgeMs = Math.max(30000, Number(options.statusCheckMaxAgeMs) || 300000);
+      this.onInitialRemote = options.onInitialRemote || null;
+      this.onConflict = options.onConflict || null;
+      this.debounceMs = Math.max(250, Number(options.debounceMs) || 1200);
+      this.pending = null;
+      this.started = false;
+      this._online = () => { if (this.started) { this._lastStatusVerifiedAt = 0; this.sync({ forceLicenseCheck: true }).catch(error => this._status({ state: 'error', error: error.message })); } };
+      this._visibility = () => { if (this.started && globalThis.document?.visibilityState === 'visible') { this._lastStatusVerifiedAt = 0; this.sync({ forceLicenseCheck: true }).catch(error => this._status({ state: 'error', error: error.message })); } };
+    }
+
+    _status(value) { try { this.onStatus(value); } catch (error) { console.warn('AppForge Cloud status handler:', error); } }
+    _resource(resource) {
+      const value = String(resource || 'default');
+      if (!/^[A-Za-z0-9_-]{1,80}$/.test(value)) throw new Error('Nom de ressource Cloud invalide.');
+      return value;
+    }
+    async _installationId() {
+      let id = await this.store.get(this.installKey);
+      if (!id) { id = randomId(); await this.store.set(this.installKey, id); }
+      if (id.length < 16 || id.length > 120) throw new Error('Identifiant local de cette installation invalide.');
+      return id;
+    }
+    async _record() {
+      try { return JSON.parse(await this.store.get(this.entitlementKey) || 'null') || { version: VERSION, revisions: {}, fingerprints: {} }; }
+      catch { throw new Error('Les informations d’accès Cloud locales sont illisibles. Réactive la licence ou restaure une sauvegarde.'); }
+    }
+    async _save(record) { record.version = VERSION; await this.store.set(this.entitlementKey, JSON.stringify(record)); }
+    async _request(path, options = {}, bearer = '') {
+      const response = await this.fetcher(this.apiBase + path, {
+        ...options,
+        headers: { ...(options.body ? { 'Content-Type': 'application/json' } : {}), ...(bearer ? { Authorization: 'Bearer ' + bearer } : {}), ...(options.headers || {}) }
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const error = new Error(data.error || 'Le Worker AppForge a répondu HTTP ' + response.status + '.');
+        error.status = response.status;
+        error.data = data;
+        throw error;
+      }
+      return data;
+    }
+    async _acceptEntitlement(data) {
+      if (!data?.token || !data?.cloudAccess?.token) throw new Error('Activation acceptée sans jeton Cloud. Vérifie la version déployée du Worker.');
+      const record = await this._record();
+      record.licenseToken = data.token;
+      record.cloudToken = data.cloudAccess.token;
+      record.cloudExpiresAt = data.cloudAccess.expiresAt || null;
+      record.activatedAt = new Date().toISOString();
+      record.revisions ||= {};
+      record.fingerprints ||= {};
+      await this._save(record);
+      return record;
+    }
+    async activate(code) {
+      const value = String(code || '').trim().toUpperCase();
+      if (!value) throw new Error('Saisis le code de licence.');
+      this._status({ state: 'activating' });
+      const data = await this._request('/v1/activate', { method: 'POST', body: JSON.stringify({ productId: this.productId, code: value, installationId: await this._installationId() }) });
+      await this._acceptEntitlement(data);
+      this._status({ state: 'licensed', expiresAt: data.expiresAt || null, cloud: 'ready' });
+      let sync = { state: 'ready' };
+      if (this.hooks) sync = await this.sync();
+      return { ...data, sync };
+    }
+    async startTrial() {
+      const data = await this._request('/v1/trial', { method: 'POST', body: JSON.stringify({ productId: this.productId, installationId: await this._installationId() }) });
+      await this._acceptEntitlement(data);
+      this._status({ state: 'trial', expiresAt: data.expiresAt, cloud: 'ready' });
+      let sync = { state: 'ready' };
+      if (this.hooks) sync = await this.sync();
+      return { ...data, sync };
+    }
+    async _rejectLicense(record, error) {
+      record.licenseToken = '';
+      record.cloudToken = '';
+      record.cloudExpiresAt = null;
+      record.revokedAt = new Date().toISOString();
+      await this._save(record);
+      this._lastStatusVerifiedAt = 0;
+      const detail = { state: 'revoked', active: false, error: error.message, preserveLocalData: true };
+      this._status(detail);
+      try { this.onLicenseRevoked(detail); } catch (callbackError) { console.warn('AppForge revocation handler:', callbackError); }
+      return detail;
+    }
+    async checkLicenseStatus(options = {}) {
+      if (!this.isOnline()) {
+        const detail = { state: 'offline', verified: false, preserveLocalData: true };
+        this._status(detail);
+        return detail;
+      }
+      const record = await this._record();
+      if (!record.licenseToken) {
+        const detail = { state: 'unlicensed', active: false };
+        this._status(detail);
+        return detail;
+      }
+      if (!options.force && this._lastStatusVerifiedAt && Date.now() - this._lastStatusVerifiedAt < this._statusCheckMaxAgeMs) {
+        return { state: 'licensed', active: true, cached: true };
+      }
+      try {
+        const result = await this._request('/v1/status', {
+          method: 'POST',
+          body: JSON.stringify({ productId: this.productId, token: record.licenseToken, installationId: await this._installationId() })
+        });
+        if (!result.active) {
+          const error = new Error(result.error || 'Cette licence a été révoquée, désactivée ou expirée.');
+          error.status = 403;
+          error.data = result;
+          return this._rejectLicense(record, error);
+        }
+        this._lastStatusVerifiedAt = Date.now();
+        record.statusCheckedAt = new Date().toISOString();
+        await this._save(record);
+        const detail = { state: 'licensed', active: true, checkedAt: record.statusCheckedAt, expiresAt: result.expiresAt || null };
+        this._status(detail);
+        return detail;
+      } catch (error) {
+        if ([401, 403].includes(error.status) || error.data?.revoked || error.data?.expired || error.data?.invalid) return this._rejectLicense(record, error);
+        const detail = { state: 'verification-pending', active: null, error: error.message, preserveLocalData: true };
+        this._status(detail);
+        return detail;
+      }
+    }
+    async _cloudToken(force = false) {
+      const verification = await this.checkLicenseStatus();
+      if (verification.state !== 'licensed') throw new Error(verification.error || (verification.state === 'revoked' ? 'Cette licence a été révoquée.' : 'La licence doit être vérifiée en ligne avant la synchronisation.'));
+      let record = await this._record();
+      if (!record.licenseToken) throw new Error('Active d’abord une licence AppForge ou un essai.');
+      const expires = Date.parse(record.cloudExpiresAt || '');
+      if (!force && record.cloudToken && Number.isFinite(expires) && expires > Date.now() + 60000) return record.cloudToken;
+      const renewed = await this._request('/v1/cloud/token', {
+        method: 'POST',
+        body: JSON.stringify({ productId: this.productId, installationId: await this._installationId(), licenseToken: record.licenseToken })
+      });
+      if (!renewed.token) throw new Error('Le Worker n’a pas retourné de jeton Cloud.');
+      record = await this._record();
+      record.cloudToken = renewed.token;
+      record.cloudExpiresAt = renewed.expiresAt || null;
+      await this._save(record);
+      return renewed.token;
+    }
+    async _read(resource, token) {
+      return this._request('/v1/cloud/snapshot?resource=' + encodeURIComponent(resource), {}, token);
+    }
+    async _write(resource, snapshot, expectedRevision, token) {
+      const payload = JSON.stringify({ expectedRevision, snapshot });
+      if (new TextEncoder().encode(payload).byteLength > 440000) throw new Error('La sauvegarde dépasse 440 Ko. Réduis les données ou les pièces jointes avant la synchronisation.');
+      return this._request('/v1/cloud/snapshot?resource=' + encodeURIComponent(resource), { method: 'PUT', body: payload }, token);
+    }
+    async sync(options = {}) {
+      const hooks = options.data || this.hooks;
+      if (!hooks?.getSnapshot || !hooks?.applySnapshot) throw new Error('Déclare data.getSnapshot et data.applySnapshot pour relier les données de cette application.');
+      const resource = this._resource(options.resource || 'default');
+      if (!this.isOnline()) return { state: 'offline' };
+      const license = await this.checkLicenseStatus({ force: options.forceLicenseCheck === true });
+      if (license.state === 'revoked' || license.state === 'unlicensed') return { ...license, resource };
+      if (license.state === 'verification-pending') return { ...license, resource, localOnly: true };
+      this._status({ state: 'syncing', resource });
+      let token = await this._cloudToken();
+      let remote;
+      try { remote = await this._read(resource, token); }
+      catch (error) {
+        if (error.status === 401) { token = await this._cloudToken(true); remote = await this._read(resource, token); }
+        else throw error;
+      }
+      const local = await hooks.getSnapshot();
+      if (!local || typeof local !== 'object' || Array.isArray(local)) throw new Error('data.getSnapshot doit renvoyer un objet JSON.');
+      const localHash = await fingerprint(local);
+      const record = await this._record();
+      const known = record.fingerprints?.[resource] || null;
+      const knownRevision = Number(record.revisions?.[resource] || 0);
+      if (!remote.snapshot) {
+        return this._upload(resource, local, localHash, Number(remote.revision || 0), token, hooks);
+      }
+      const remoteHash = await fingerprint(remote.snapshot);
+      if (!known) {
+        if (!this.onInitialRemote) {
+          this._status({ state: 'choice-required', resource, revision: remote.revision });
+          return { state: 'remote-available', resource, revision: remote.revision, snapshot: jsonClone(remote.snapshot) };
+        }
+        const choice = await this.onInitialRemote({ resource, local: jsonClone(local), remote: jsonClone(remote.snapshot), revision: remote.revision });
+        return this._resolveChoice(choice, { resource, local, localHash, remote, remoteHash, token, hooks });
+      }
+      const localChanged = localHash !== known;
+      const remoteChanged = remoteHash !== known;
+      if (Number(remote.revision) === knownRevision && !localChanged) {
+        this._status({ state: 'synced', resource, revision: remote.revision, direction: 'none' });
+        return { state: 'synced', direction: 'none', revision: remote.revision };
+      }
+      if (!localChanged && remoteChanged) {
+        await hooks.applySnapshot(jsonClone(remote.snapshot));
+        await this._remember(resource, remoteHash, remote.revision);
+        this._status({ state: 'synced', resource, revision: remote.revision, direction: 'download' });
+        return { state: 'synced', direction: 'download', revision: remote.revision };
+      }
+      if (localChanged && !remoteChanged && Number(remote.revision) === knownRevision) {
+        return this._upload(resource, local, localHash, Number(remote.revision), token, hooks);
+      }
+      if (localChanged && !remoteChanged && Number(remote.revision) > knownRevision) {
+        return this._upload(resource, local, localHash, Number(remote.revision), token, hooks);
+      }
+      if (!localChanged && !remoteChanged && Number(remote.revision) > knownRevision) {
+        await this._remember(resource, remoteHash, remote.revision);
+        this._status({ state: 'revision-changed', resource, revision: remote.revision });
+        return { state: 'synced', direction: 'none', revision: remote.revision };
+      }
+      if (this.onConflict) {
+        const choice = await this.onConflict({ resource, local: jsonClone(local), remote: jsonClone(remote.snapshot), localRevision: knownRevision, remoteRevision: remote.revision });
+        return this._resolveChoice(choice, { resource, local, localHash, remote, remoteHash, token, hooks });
+      }
+      this._status({ state: 'conflict', resource, localRevision: knownRevision, remoteRevision: remote.revision });
+      return { state: 'conflict', resource, localRevision: knownRevision, remoteRevision: remote.revision };
+    }
+    async _resolveChoice(choice, ctx) {
+      if (choice === 'remote') {
+        await ctx.hooks.applySnapshot(jsonClone(ctx.remote.snapshot));
+        await this._remember(ctx.resource, ctx.remoteHash, ctx.remote.revision);
+        this._status({ state: 'synced', resource: ctx.resource, revision: ctx.remote.revision, direction: 'download' });
+        return { state: 'synced', direction: 'download', revision: ctx.remote.revision };
+      }
+      const selected = choice === 'local' ? ctx.local : choice && typeof choice === 'object' ? choice : null;
+      if (!selected) {
+        this._status({ state: 'choice-required', resource: ctx.resource, revision: ctx.remote.revision });
+        return { state: 'remote-available', resource: ctx.resource, revision: ctx.remote.revision };
+      }
+      const hash = await fingerprint(selected);
+      return this._upload(ctx.resource, selected, hash, Number(ctx.remote.revision), ctx.token, ctx.hooks);
+    }
+    async _upload(resource, snapshot, hash, revision, token, hooks = this.hooks, allowConflictCallback = true) {
+      try {
+        const written = await this._write(resource, snapshot, revision, token);
+        await this._remember(resource, hash, written.revision);
+        this._status({ state: 'synced', resource, revision: written.revision, direction: 'upload' });
+        return { state: 'synced', direction: 'upload', revision: written.revision };
+      } catch (error) {
+        if (error.status === 409) {
+          if (allowConflictCallback && this.onConflict && error.data?.snapshot && hooks?.applySnapshot) {
+            const latestRevision = Number(error.data.revision || 0);
+            const choice = await this.onConflict({ resource, local: jsonClone(snapshot), remote: jsonClone(error.data.snapshot), localRevision: Number(revision), remoteRevision: latestRevision, raced: true });
+            if (choice === 'remote') {
+              await hooks.applySnapshot(jsonClone(error.data.snapshot));
+              await this._remember(resource, await fingerprint(error.data.snapshot), latestRevision);
+              this._status({ state: 'synced', resource, revision: latestRevision, direction: 'download' });
+              return { state: 'synced', direction: 'download', revision: latestRevision };
+            }
+            const selected = choice === 'local' ? snapshot : choice && typeof choice === 'object' ? choice : null;
+            if (selected) return this._upload(resource, selected, await fingerprint(selected), latestRevision, token, hooks, false);
+          }
+          this._status({ state: 'conflict', resource, remoteRevision: error.data?.revision });
+          return { state: 'conflict', resource, remoteRevision: error.data?.revision };
+        }
+        throw error;
+      }
+    }
+    async _remember(resource, hash, revision) {
+      const record = await this._record();
+      record.fingerprints ||= {};
+      record.revisions ||= {};
+      record.fingerprints[resource] = hash;
+      record.revisions[resource] = Number(revision || 0);
+      await this._save(record);
+    }
+    async deleteRemoteSnapshot(resource = 'default') {
+      const token = await this._cloudToken();
+      const key = this._resource(resource);
+      const result = await this._request('/v1/cloud/snapshot?resource=' + encodeURIComponent(key), { method: 'DELETE' }, token);
+      const record = await this._record();
+      record.revisions ||= {}; record.fingerprints ||= {};
+      delete record.revisions[key]; delete record.fingerprints[key];
+      await this._save(record);
+      this._status({ state: 'cloud-deleted', resource: key, deleted: Number(result.deleted || 0) });
+      return result;
+    }
+    async chooseRemote(resource = 'default') {
+      const token = await this._cloudToken(), remote = await this._read(this._resource(resource), token);
+      if (!remote.snapshot) return { state: 'empty' };
+      if (!this.hooks?.applySnapshot) throw new Error('Déclare data.applySnapshot avant de restaurer le Cloud.');
+      await this.hooks.applySnapshot(jsonClone(remote.snapshot));
+      await this._remember(resource, await fingerprint(remote.snapshot), remote.revision);
+      this._status({ state: 'synced', resource, revision: remote.revision, direction: 'download' });
+      return { state: 'synced', direction: 'download', revision: remote.revision };
+    }
+    async chooseLocal(resource = 'default') {
+      if (!this.hooks?.getSnapshot) throw new Error('Déclare data.getSnapshot avant d’envoyer les données locales.');
+      const token = await this._cloudToken(), key = this._resource(resource), remote = await this._read(key, token), local = await this.hooks.getSnapshot();
+      if (!local || typeof local !== 'object' || Array.isArray(local)) throw new Error('data.getSnapshot doit renvoyer un objet JSON.');
+      return this._upload(key, local, await fingerprint(local), Number(remote.revision || 0), token, this.hooks);
+    }
+    start() {
+      if (!this.hooks?.getSnapshot || !this.hooks?.applySnapshot) throw new Error('Configure les adaptateurs de données avant start().');
+      if (!this.started) { this.started = true; globalThis.addEventListener?.('online', this._online); globalThis.document?.addEventListener?.('visibilitychange', this._visibility); }
+      return this.sync({ forceLicenseCheck: true });
+    }
+    notifyLocalChange(resource = 'default') {
+      if (!this.started || !this.isOnline()) return;
+      clearTimeout(this.pending);
+      this.pending = setTimeout(() => this.sync({ resource }).catch(error => this._status({ state: 'error', error: error.message })), this.debounceMs);
+    }
+    stop() {
+      this.started = false;
+      clearTimeout(this.pending);
+      globalThis.removeEventListener?.('online', this._online);
+      globalThis.document?.removeEventListener?.('visibilitychange', this._visibility);
+    }
+  }
+
+  return Object.freeze({ create: options => new AppForgeCloudSync(options), AppForgeCloudSync });
+});
+
+
 })();
 </script></body></html>
