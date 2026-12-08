@@ -59,3 +59,16 @@ La livraison technique HTML + APK Release API 29 signé + sources est générée
 - L'icône Android existe déjà : `app/src/main/res/drawable/ic_launcher.xml`, déclarée dans `AndroidManifest.xml` via `android:icon` et `android:roundIcon`.
 
 Ces modifications doivent être considérées comme validées uniquement après succès de la nouvelle exécution CI et vérification de l'artefact correspondant au dernier commit.
+
+
+## Correctif UX responsive et actions — 8 décembre 2026 — version 3.0.1
+
+- Navigation mobile : quatre raccourcis principaux et menu « Plus » pour accéder à toutes les rubriques, y compris les modules des profils B/C.
+- Navigation tablette : rail latéral compact avec icônes SVG et libellés accessibles au survol.
+- Navigation desktop : barre latérale complète avec icônes SVG homogènes.
+- Icônes d'actions cohérentes, cibles tactiles de 44 px minimum, formulaires et fenêtres modales adaptés aux petits écrans.
+- Gestion centralisée des clics par délégation d'événements : les boutons ajoutés dynamiquement dans les fiches et fenêtres modales sont également activés.
+- Contrôles QA ajoutés : breakpoints téléphone/tablette, présence du jeu d'icônes, délégation des clics et correspondance des actions déclarées avec le répartiteur.
+- Version Android : versionCode 301, versionName 3.0.1. L'identifiant AppForge et les clés locales de licence restent inchangés.
+
+Les tests d'interface sur appareils physiques restent nécessaires après le succès CI.
