@@ -2,7 +2,7 @@ name: Android API 29 Release
 on:
   workflow_dispatch:
   push:
-    branches: [ "atelier-couture-premium-v2.4.1", "atelier-couture-premium-v3.0.0-profile-a", "atelier-couture-premium-v3.0.3-mobile-ux-actions", "atelier-couture-premium-v3.0.3-materials-api29", "release/**" ]
+    branches: [ "atelier-couture-premium-v2.4.1", "atelier-couture-premium-v3.0.0-profile-a", "atelier-couture-premium-v3.0.1-mobile-ux-actions", "atelier-couture-premium-v3.0.3-materials-api29", "release/**" ]
 permissions:
   contents: read
 jobs:
