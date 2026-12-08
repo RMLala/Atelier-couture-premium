@@ -15,7 +15,8 @@ Cette branche reconstruit et étend la version 3.0.0 depuis la base 2.4.1. Elle 
 - Caisse, dépenses catégorisées, clôtures journalières, fournisseurs, achats, paiements partiels et dettes.
 - Rappels WhatsApp / SMS préremplis; l’envoi reste effectué par l’application externe après validation de l’utilisateur.
 - Annulation avec motif et remboursement plafonné; retouches après livraison; paiements de retouches distincts.
-- Sauvegardes locales automatiques, export JSON, import en remplacement ou fusion, migration des données 2.4.1.
+- Sauvegardes locales automatiques conservant aussi les médias, export JSON complet, partage / enregistrement Google Drive via le sélecteur de documents Android, import en remplacement ou fusion, migration des données 2.4.1.
+- Synchronisation AppForge allégée : exclusion des URI d’images, conservation des médias locaux lors d’une restauration Cloud sur le même appareil; les images ne sont pas synchronisées entre appareils.
 
 ### Extensions de profils B et C
 - Sélecteur de profil A / B / C dans Paramètres; changement de profil sans suppression des données existantes.
@@ -49,7 +50,7 @@ Cette branche reconstruit et étend la version 3.0.0 depuis la base 2.4.1. Elle 
 
 1. **Sécurité multi-utilisateur** : les rôles du profil C sont des préférences d’interface locales, pas une authentification ni un contrôle d’accès sécurisé. Les données de paie nécessitent un backend, des comptes et des permissions côté serveur pour être protégées.
 2. **Paie réglementaire** : le calcul à la pièce / au jour et les avances sont opérationnels comme suivi de gestion; bulletins légaux, cotisations, IRSA, CNAPS, OSTIE, contrats et validation comptable ne sont pas implémentés.
-3. **Cloud volumineux** : le snapshot Cloud actuel reste soumis à la limite de taille Worker documentée dans le code précédent (environ 440 Ko). Le découpage / transfert multi-parties et la restauration de gros volumes restent à développer et à tester.
+3. **Cloud volumineux et médias** : les URI d’images intégrées (photos clients, commandes, essayages, logo) sont désormais exclues du snapshot AppForge. Les données métier textuelles continuent à être synchronisées. Lors d’une restauration Cloud sur le même appareil, les images locales correspondantes sont conservées par identifiant; sur un nouvel appareil, elles ne sont pas récupérées par le Cloud. La sauvegarde complète JSON inclut les images et peut être enregistrée dans Google Drive via le sélecteur Android « Créer un document » (limite de 25 Mo dans l’APK) ou partagée via Web Share dans un navigateur compatible. Au-delà de 25 Mo sur Android, l’application télécharge le fichier pour un téléversement manuel. Les données métier non-image restent soumises à la limite de 440 Ko du snapshot; un mécanisme de découpage / transfert multi-parties reste à développer si ce volume est dépassé.
 4. **Tests réels** : le workflow CI peut valider la syntaxe, la parité des fichiers et le build Android signé; il ne remplace pas les essais interactifs IndexedDB, formulaires, photos, impression, import / restauration, réception BC, paie et avoirs dans Chrome, Edge et Android WebView.
 5. **AppForge sur appareil** : activation / réactivation avec la licence existante, révocation, renouvellement, statut d’expiration, droits Cloud, synchronisation multi-appareils et conflits doivent être vérifiés avec le compte et les appareils de l’utilisateur.
 6. **Restauration et intégrité avancées** : le contrôle actuel signale les anomalies sans correction automatique. Une procédure de réparation guidée et une validation métier exhaustive des snapshots importés restent nécessaires.
