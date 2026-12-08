@@ -61,6 +61,6 @@ assert.ok(manifest.includes('android:icon="@drawable/ic_launcher"'), 'Android la
 assert.ok(html.includes('function atelierHeader(a)') && html.includes('alt="Logo de l’atelier"'), 'Atelier logo must be rendered in printed documents.');
 const gradle = readFileSync('app/build.gradle', 'utf8');
 assert.match(gradle, /targetSdk\s+29/, 'Android targetSdk must remain API 29.');
-assert.match(gradle, /versionName\s+'3\.0\.0'/, 'Android versionName must be 3.0.0.');
+assert.match(gradle, /versionName\s+'3\.0\.1'/, 'Android versionName must be 3.0.1.');
 
 console.log('QA static validation passed: HTML syntax, Android asset parity, profile modules, supplier receipt, credit notes, integrity checks, AppForge bridge and API29 target.');
