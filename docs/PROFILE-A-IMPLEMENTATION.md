@@ -26,6 +26,13 @@ Cette branche contient une première reconstruction standalone du profil A (cout
 - Mentions NIF / STAT / RCS / TVA facultatives.
 - Aucune activation de licence fictive côté navigateur.
 
+## Évolutions ajoutées sur la branche 3.0.0
+
+- Dépenses de caisse catégorisées : loyer, énergie/eau, transport, entretien, salaires, fournitures, télécommunications et autre.
+- Clôture journalière de caisse : récapitulatif par moyen de paiement, report du dernier solde espèces clôturé, saisie du comptage réel, calcul de l'écart et conservation des identifiants des mouvements inclus.
+- Les clôtures sont des instantanés : elles ne bloquent pas l'ajout ultérieur d'un mouvement antidaté. Un tel ajout doit donc être rapproché manuellement de la clôture enregistrée.
+- Les clôtures journalières sont incluses dans les exports, imports et fusions JSON.
+
 ## Limites à traiter avant livraison
 
 - Numérotation annuelle DEV, REC et FAC implémentée; séquence BC, annulations formelles et remboursements restent à traiter.
@@ -51,7 +58,7 @@ Cette branche contient une première reconstruction standalone du profil A (cout
 
 ## Vérification effectuée sur cette révision
 
-- Le fichier HTML a été relu depuis la branche GitHub.
+- Le fichier HTML a été relu depuis la branche GitHub; la copie Android `app/src/main/assets/index.html` est synchronisée avec `index.html`.
 - Le bloc JavaScript intégré a passé une vérification de syntaxe avec le parseur JavaScript après les corrections des données de démonstration, de restauration, de numérotation DEV et de génération des reçus REC.
-- Aucun workflow GitHub Actions n'a été retourné pour le commit de cette révision; aucun résultat CI ne peut donc être déclaré.
-- Les tests fonctionnels IndexedDB, formulaires, paiements, impression et import/export restent à exécuter dans un navigateur réel.
+- Aucun workflow GitHub Actions n'a encore été retourné pour le commit de cette révision; aucun résultat CI ni APK ne peut donc être déclaré.
+- Le JavaScript intégré passe le parseur après ajout des catégories de dépenses et de la clôture journalière. Les tests fonctionnels IndexedDB, formulaires, paiements, impression et import/export restent à exécuter dans un navigateur réel.
