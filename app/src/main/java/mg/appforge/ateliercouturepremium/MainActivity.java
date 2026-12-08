@@ -9,6 +9,9 @@ import android.webkit.JavascriptInterface;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.net.Uri;
+import android.util.Base64;
+import java.io.OutputStream;
+import java.io.IOException;
 import android.os.Bundle;
 import android.os.Message;
 import android.webkit.ValueCallback;
@@ -20,8 +23,12 @@ import android.view.WindowManager;
 
 public class MainActivity extends Activity {
     private static final int FILE_CHOOSER_REQUEST_CODE = 4102;
+    private static final int BACKUP_CREATE_REQUEST_CODE = 4103;
+    private static final int MAX_BACKUP_BYTES = 25 * 1024 * 1024;
     private WebView webView;
     private ValueCallback<Uri[]> filePathCallback;
+    private byte[] pendingBackupBytes;
+    private String pendingBackupName;
 
     private void printWebView(WebView target) {
         runOnUiThread(() -> {
@@ -54,6 +61,42 @@ public class MainActivity extends Activity {
         String host = uri.getHost() == null ? "" : uri.getHost().toLowerCase();
         return scheme.equals("sms") || scheme.equals("tel") || scheme.equals("mailto")
             || (scheme.equals("https") && (host.equals("wa.me") || host.endsWith(".whatsapp.com")));
+    }
+
+    private void notifyBackupResult(String event, String detail) {
+        if (webView == null) return;
+        String safe = detail == null ? "" : detail.replace("\\", "\\\\").replace("'", "\\'");
+        webView.evaluateJavascript("document.dispatchEvent(new CustomEvent('" + event + "',{detail:'" + safe + "'}))", null);
+    }
+
+    private final class BackupBridge {
+        @JavascriptInterface public void saveBase64(String encoded, String fileName) {
+            if (encoded == null || encoded.isEmpty()) {
+                runOnUiThread(() -> notifyBackupResult("atelier-backup-error", "Sauvegarde vide."));
+                return;
+            }
+            runOnUiThread(() -> {
+                try {
+                    byte[] bytes = Base64.decode(encoded, Base64.DEFAULT);
+                    if (bytes.length == 0 || bytes.length > MAX_BACKUP_BYTES) {
+                        notifyBackupResult("atelier-backup-error", "La sauvegarde dépasse la limite Android de 25 Mo.");
+                        return;
+                    }
+                    pendingBackupBytes = bytes;
+                    String cleanName = fileName == null ? "atelier-mada-backup.json" : fileName.replaceAll("[^A-Za-z0-9._-]", "_");
+                    pendingBackupName = cleanName.endsWith(".json") ? cleanName : cleanName + ".json";
+                    Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                    intent.addCategory(Intent.CATEGORY_OPENABLE);
+                    intent.setType("application/json");
+                    intent.putExtra(Intent.EXTRA_TITLE, pendingBackupName);
+                    startActivityForResult(intent, BACKUP_CREATE_REQUEST_CODE);
+                } catch (Exception ex) {
+                    pendingBackupBytes = null;
+                    pendingBackupName = null;
+                    notifyBackupResult("atelier-backup-error", "Impossible de préparer la sauvegarde : " + ex.getMessage());
+                }
+            });
+        }
     }
 
     @Override protected void onCreate(Bundle savedInstanceState) {
@@ -119,12 +162,29 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
+        webView.addJavascriptInterface(new BackupBridge(), "AtelierBackup");
         setContentView(webView);
         webView.loadUrl("file:///android_asset/index.html");
     }
 
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == BACKUP_CREATE_REQUEST_CODE) {
+            if (resultCode == RESULT_OK && data != null && data.getData() != null && pendingBackupBytes != null) {
+                try (OutputStream output = getContentResolver().openOutputStream(data.getData(), "w")) {
+                    if (output == null) throw new IOException("Impossible d’ouvrir la destination sélectionnée.");
+                    output.write(pendingBackupBytes);
+                    notifyBackupResult("atelier-backup-saved", pendingBackupName);
+                } catch (Exception ex) {
+                    notifyBackupResult("atelier-backup-error", "Écriture de la sauvegarde impossible : " + ex.getMessage());
+                }
+            } else {
+                notifyBackupResult("atelier-backup-cancelled", "Enregistrement annulé.");
+            }
+            pendingBackupBytes = null;
+            pendingBackupName = null;
+            return;
+        }
         if (requestCode == FILE_CHOOSER_REQUEST_CODE && filePathCallback != null) {
             Uri[] results = resultCode == RESULT_OK ? WebChromeClient.FileChooserParams.parseResult(resultCode, data) : null;
             filePathCallback.onReceiveValue(results);
