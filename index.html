@@ -48,7 +48,7 @@ function initAppForgeLicense(){
   data:{getSnapshot:async()=>JSON.parse(JSON.stringify(data)),applySnapshot:async snapshot=>{if(!snapshot||typeof snapshot!=='object'||Array.isArray(snapshot))throw Error('La sauvegarde Cloud est invalide.');let v={...fresh(),...snapshot};for(let k of ['clients','orders','measurements','fittings','catalog','stock','cash','stockMoves','stockPlans','stockConsumptions','suppliers','purchases','purchasePayments','documents','dailyClosings'])if(!Array.isArray(v[k]))v[k]=[];v.atelier={...fresh().atelier,...(v.atelier||{})};v.settings={...fresh().settings,...(v.settings||{})};v.settings.measurementTemplates={...fresh().settings.measurementTemplates,...(v.settings.measurementTemplates||{})};v.docCounters=v.docCounters&&typeof v.docCounters==='object'?v.docCounters:{};v.schemaVersion=Math.max(2,+v.schemaVersion||2);data=v;await saveLocalOnly();}},
   onStatus:s=>{appForgeCloudState={...appForgeCloudState,...s};if(page==='license')render()},
   onLicenseRevoked:s=>{appForgeLicenseState={...s,kind:'revoked'};appForgeCloudState={state:'license-revoked'};if(page==='license')render()}
- });appForgeClient.checkLicenseStatus({force:true}).then(s=>{appForgeLicenseState={...appForgeLicenseState,...s};if(page==='license')render()}).catch(e=>{appForgeLicenseState={state:'error',active:null,error:e.message};if(page==='license')render()})}
+ });appForgeClient.checkLicenseStatus({force:true}).then(async s=>{appForgeLicenseState={...appForgeLicenseState,...s};if(s.state==='licensed'||s.state==='trial'){try{appForgeCloudState=await appForgeClient.start()}catch(e){appForgeCloudState={state:'error',error:e.message}}}if(page==='license')render()}).catch(e=>{appForgeLicenseState={state:'error',active:null,error:e.message};if(page==='license')render()})}
  catch(e){appForgeLicenseState={state:'error',active:null,error:e.message}}
 }
 async function saveLocalOnly(){return new Promise((ok,no)=>{let tx=db.transaction('app','readwrite');tx.objectStore('app').put(data,'state');tx.oncomplete=ok;tx.onerror=()=>no(tx.error)})}
@@ -202,13 +202,14 @@ $('#lang').onclick=async()=>{lang=lang==='fr'?'mg':'fr';data.settings.language=l
       }
       return data;
     }
-    async _acceptEntitlement(data) {
+    async _acceptEntitlement(data, kind) {
       if (!data?.token || !data?.cloudAccess?.token) throw new Error('Activation acceptée sans jeton Cloud. Vérifie la version déployée du Worker.');
       const record = await this._record();
       record.licenseToken = data.token;
       record.cloudToken = data.cloudAccess.token;
       record.cloudExpiresAt = data.cloudAccess.expiresAt || null;
       record.activatedAt = new Date().toISOString();
+      record.kind = kind || data.kind || data.licenseType || record.kind || 'licensed';
       record.revisions ||= {};
       record.fingerprints ||= {};
       await this._save(record);
@@ -219,7 +220,7 @@ $('#lang').onclick=async()=>{lang=lang==='fr'?'mg':'fr';data.settings.language=l
       if (!value) throw new Error('Saisis le code de licence.');
       this._status({ state: 'activating' });
       const data = await this._request('/v1/activate', { method: 'POST', body: JSON.stringify({ productId: this.productId, code: value, installationId: await this._installationId() }) });
-      await this._acceptEntitlement(data);
+      await this._acceptEntitlement(data, 'licensed');
       this._status({ state: 'licensed', expiresAt: data.expiresAt || null, cloud: 'ready' });
       let sync = { state: 'ready' };
       if (this.hooks) sync = await this.sync();
@@ -227,7 +228,7 @@ $('#lang').onclick=async()=>{lang=lang==='fr'?'mg':'fr';data.settings.language=l
     }
     async startTrial() {
       const data = await this._request('/v1/trial', { method: 'POST', body: JSON.stringify({ productId: this.productId, installationId: await this._installationId() }) });
-      await this._acceptEntitlement(data);
+      await this._acceptEntitlement(data, 'trial');
       this._status({ state: 'trial', expiresAt: data.expiresAt, cloud: 'ready' });
       let sync = { state: 'ready' };
       if (this.hooks) sync = await this.sync();
@@ -273,8 +274,9 @@ $('#lang').onclick=async()=>{lang=lang==='fr'?'mg':'fr';data.settings.language=l
         }
         this._lastStatusVerifiedAt = Date.now();
         record.statusCheckedAt = new Date().toISOString();
+        record.kind = result.kind || result.licenseType || (result.trial === true ? 'trial' : record.kind || 'licensed');
         await this._save(record);
-        const detail = { state: 'licensed', active: true, checkedAt: record.statusCheckedAt, expiresAt: result.expiresAt || null };
+        const detail = { state: record.kind === 'trial' ? 'trial' : 'licensed', kind: record.kind, active: true, checkedAt: record.statusCheckedAt, expiresAt: result.expiresAt || null };
         this._status(detail);
         return detail;
       } catch (error) {
