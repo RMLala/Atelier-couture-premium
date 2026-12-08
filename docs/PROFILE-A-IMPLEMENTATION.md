@@ -36,17 +36,38 @@ Cette branche contient une première reconstruction standalone du profil A (cout
 ## Limites à traiter avant livraison
 
 - Numérotation annuelle DEV, REC et FAC implémentée; séquence BC, annulations formelles et remboursements restent à traiter.
-- Bon de commande complet et mentions personnalisables restent à traiter; devis, reçus individuels et facture simple sont en première version.
+- Bons de commande fournisseurs BC annuels avec impression (actuellement une ligne par bon); les bons multi-lignes et la personnalisation complète des mentions restent à traiter.
 - Schéma corporel de référence avec repères numérotés et légende reliée aux champs de chaque prise; amélioration de la comparaison (conversion homogène des unités) encore à faire.
-- Retouches, avoirs et remboursements d'acomptes à l'annulation; enrichissement des fiches d'essayage (photos, corrections détaillées et validation de production).
+- Retouches post-livraison gratuites / payantes / garantie avec paiements séparés et facture complémentaire; annulation avec motif, remboursement plafonné aux encaissements nets, historique et documents conservés. Les avoirs formels et workflows complexes de garantie restent à traiter.
 - Les réservations de stock sont maintenant reliées aux commandes; la quantité réelle prélevée est déduite une seule fois et les chutes / pertes sont ventilées dans la consommation.
 - Fournisseurs : coordonnées, conditions et historique des achats / dettes.
 - Achats fournisseurs validés : entrée de stock automatique, coût unitaire et total, référence de facture, paiements partiels, dette restante et sorties de caisse uniquement pour les règlements réellement effectués. Les achats à crédit augmentent la dette sans simuler une sortie de trésorerie.
-- Rappels internes, modèles WhatsApp / SMS français et malagasy.
-- Compression des photos, logo, import de la version 2.4.1 avec mapping et rapport d'anomalies.
-- Migration de schéma, sauvegardes automatiques périodiques, vérification d'intégrité renforcée et restauration transactionnelle.
-- Intégration de la licence AppForge V3 avec validation réelle côté serveur; ne pas démarrer le délai d'essai hors validation serveur.
+- Rappels de base sur le tableau de bord (essayages et livraisons du jour / retards); liens WhatsApp et SMS préremplis en français ou malagasy selon la langue active. L'envoi reste confirmé par l'utilisateur dans l'application externe.
+- Photos client et essayage compressées; logo atelier et mentions NIF / STAT / RCS / TVA facultatives dans les documents; import de sauvegarde 2.4.1 avec mapping des clients, commandes, mensurations, stock, caisse, fournisseurs, achats et catalogue. Personnel et tâches historiques sont conservés dans une archive de migration, non convertis en modules actifs.
+- Migration IndexedDB v2 avec magasin de sauvegardes automatiques quotidiennes (7 dernières copies), restauration confirmée avec copie de sécurité, import JSON en fusion ou remplacement. Vérification d'intégrité avancée et restauration transactionnelle restent à renforcer.
+- SDK AppForge V3 restauré depuis la version 2.4.1 : activation par code, essai 72 h, vérification / révocation serveur, conservation des clés locales existantes du produit ATELIERCOUTUREPREMIUM, jeton Cloud et synchronisation de snapshots. L'exécution réelle sur appareil et la validation des droits par le Worker restent à confirmer en test.
 - Tests métier automatisés et essais manuels sur mobile / navigateurs.
+
+## Évolutions complémentaires intégrées sur la branche
+
+- Annulation de commande avec motif et remboursement contrôlé; les numéros de documents émis ne sont pas supprimés.
+- Retouches liées à la commande livrée, suivi du coût, règlements distincts et facture complémentaire sans modifier la facture d'origine.
+- Rappels WhatsApp / SMS préremplis, sans prétendre que le message a été envoyé.
+- Recherche client sans sensibilité aux accents, téléphone principal / secondaire et fusion contrôlée de fiches avec rattachement de l'historique.
+- Comparaison des mensurations convertie en centimètres sans modifier les valeurs sources.
+- Bons BC annuels, photos compressées, logo atelier, mentions légales facultatives et sauvegardes locales automatiques.
+- Tableau de bord : chiffre d'affaires reconnu à la livraison (et vente prêt-à-porter), encaissements à leur date de caisse, soldes, trésorerie enregistrée, dettes fournisseurs et rappels du jour.
+- AppForge Cloud : première synchronisation et conflits nécessitent un choix explicite local / distant; restauration distante précédée d'un export JSON local.
+
+## Reste à traiter avant validation finale
+
+- Profils B et C : gestion complète de l'équipe, personnel, rémunérations / pièces, équipements, maintenance, permissions et rapports avancés.
+- Assistant de premier démarrage complet, photos / logo sur tous les écrans pertinents et formulaires de mentions légales entièrement configurables.
+- Bons de commande fournisseurs multi-lignes et rapprochement direct BC → réception / achat.
+- Avoirs formels, workflow complet de remboursement partiel hors annulation et retouches avec garantie documentée.
+- Vérification réelle de l'activation / réactivation AppForge avec une licence existante sur Android et navigateur, synchronisation multi-appareils et traitement des conflits en conditions réseau.
+- Tests fonctionnels réels IndexedDB / sauvegardes / import 2.4.1 / impression / photos / formulaires sur Chrome, Edge et Android WebView.
+- Contrôle d'intégrité avancé, restauration transactionnelle et gestion des volumes Cloud supérieurs à la limite actuelle de 440 Ko par snapshot.
 
 ## Règles de sécurité et de données
 
