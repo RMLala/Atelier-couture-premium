@@ -114,11 +114,13 @@ public class MainActivity extends Activity {
         webView.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView view, android.webkit.WebResourceRequest request) {
                 Uri uri = request.getUrl();
-                if (isExternalAction(uri)) {
+                String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase();
+                if (scheme.equals("file") && uri.toString().startsWith("file:///android_asset/")) return false;
+                if (scheme.equals("https") || scheme.equals("http") || isExternalAction(uri)) {
                     openExternal(uri);
                     return true;
                 }
-                return false;
+                return true;
             }
         });
         webView.setWebChromeClient(new WebChromeClient() {
