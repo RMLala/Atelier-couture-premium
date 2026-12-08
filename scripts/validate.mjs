@@ -21,24 +21,24 @@ const required = [
   'function printCreditNote(i)', 'ATELIERCOUTUREPREMIUM',
   'appforge-license-api.lalainaadclick.workers.dev',
   'function cloudSnapshotWithoutMedia(value)', 'function mergeLocalMedia(remote,local)',
-  "backupType:'full-with-media'", 'function shareFullBackup()'
+  "backupType:'full-with-media'", 'function shareFullBackup()', 'function addOrderPhoto(o)', 'function orderPhotoGallery(o)'
 ];
 for (const marker of required) assert.ok(html.includes(marker), 'Missing required feature marker: ' + marker);
 
 const mediaHelpers = html.slice(html.indexOf('function isInlineImage('), html.indexOf('function initAppForgeLicense()'));
 assert.ok(mediaHelpers.includes('cloudSnapshotWithoutMedia') && mediaHelpers.includes('mergeLocalMedia'), 'Cloud media helpers are incomplete.');
 const media = new Function(mediaHelpers + '; return {cloudSnapshotWithoutMedia, mergeLocalMedia};')();
-const local = {clients:[{id:'c1',photo:'data:image/jpeg;base64,AAA',name:'Client'}],atelier:{logo:'data:image/png;base64,BBB'},orders:[{id:'o1',photo:'data:image/webp;base64,CCC',notes:'keep'}]};
+const local = {clients:[{id:'c1',name:'Client'}],atelier:{logo:'data:image/png;base64,BBB'},orders:[{id:'o1',photos:[{id:'p1',image:'data:image/webp;base64,CCC',caption:'Essayage'}],notes:'keep'}]};
 const cloud = media.cloudSnapshotWithoutMedia(local);
-assert.equal(cloud.clients[0].photo, '', 'Client photo must be excluded from Cloud snapshot.');
 assert.equal(cloud.atelier.logo, '', 'Atelier logo must be excluded from Cloud snapshot.');
-assert.equal(cloud.orders[0].photo, '', 'Order photo must be excluded from Cloud snapshot.');
+assert.equal(cloud.orders[0].photos[0].image, '', 'Order photo must be excluded from Cloud snapshot.');
 assert.equal(cloud.orders[0].notes, 'keep', 'Text fields must remain in Cloud snapshot.');
 const restored = media.mergeLocalMedia(cloud, local);
-assert.equal(restored.clients[0].photo, local.clients[0].photo, 'Local client photo must survive a Cloud restore on the same device.');
 assert.equal(restored.atelier.logo, local.atelier.logo, 'Local logo must survive a Cloud restore on the same device.');
-assert.equal(restored.orders[0].photo, local.orders[0].photo, 'Local order photo must survive a Cloud restore on the same device.');
-console.log('Cloud media tests passed: images excluded from Cloud payload, local images preserved on same-device restore.');
+assert.equal(restored.orders[0].photos[0].image, local.orders[0].photos[0].image, 'Local order photo must survive a Cloud restore on the same device.');
+assert.doesNotMatch(html, /Photo client \(compression automatique\)|Photo vêtement \(compression automatique\)/, 'Only order photos and atelier logo may be uploaded.');
+assert.match(html, /Logo de l’atelier/, 'Atelier logo upload must remain available.');
+console.log('Cloud media tests passed: order photos and atelier logo excluded from Cloud payload, preserved locally on same-device restore; client/fitting photo uploads absent.');
 
 const mainActivity = readFileSync('app/src/main/java/mg/appforge/ateliercouturepremium/MainActivity.java', 'utf8');
 assert.match(mainActivity, /ACTION_CREATE_DOCUMENT/, 'Android must provide a document-picker backup destination.');
