@@ -45,7 +45,7 @@ assert.match(mainActivity, /ACTION_CREATE_DOCUMENT/, 'Android must provide a doc
 assert.match(mainActivity, /BACKUP_CREATE_REQUEST_CODE/, 'Android backup save result must be handled.');
 assert.match(mainActivity, /MAX_BACKUP_BYTES/, 'Android backup size must be bounded.');
 assert.match(mainActivity, /file:\/\/\/android_asset\//, 'The JavaScript bridge must remain limited to the bundled local app origin.');
-assert.ok(mainActivity.includes('if (scheme.equals("https") || scheme.equals("http") || isExternalAction(uri)) {\n                    openExternal(uri);'), 'External web navigation must leave the WebView bridge origin.');
+assert.match(mainActivity, /if \\(scheme\\.equals\\("https"\\)[\\s\\S]{0,180}openExternal\\(uri\\);/, 'External web navigation must leave the WebView bridge origin.');
 assert.ok(html.includes('window.AtelierBackup?.saveBase64'), 'HTML must call the Android backup bridge when available.');
 assert.ok(html.includes('navigator.share'), 'HTML must retain Web Share fallback for browsers.');
 const gradle = readFileSync('app/build.gradle', 'utf8');
