@@ -58,6 +58,9 @@ assert.match(mainActivity, /file:\/\/\/android_asset\//, 'The JavaScript bridge 
 assert.match(mainActivity, /if \(scheme\.equals\("https"\)[\s\S]{0,180}openExternal\(uri\);/, 'External web navigation must leave the WebView bridge origin.');
 assert.ok(html.includes('window.AtelierBackup?.saveBase64'), 'HTML must call the Android backup bridge when available.');
 assert.ok(html.includes('navigator.share'), 'HTML must retain Web Share fallback for browsers.');
+assert.match(mainActivity, /settings\.setUseWideViewPort\(true\)/, 'Android WebView must use responsive viewport sizing.');
+assert.match(mainActivity, /settings\.setLoadWithOverviewMode\(false\)/, 'Android WebView must not force desktop overview scaling.');
+assert.match(mainActivity, /settings\.setTextZoom\(100\)/, 'Android WebView text zoom must preserve CSS sizing.');
 const manifest = readFileSync('app/src/main/AndroidManifest.xml', 'utf8');
 assert.ok(manifest.includes('android:icon="@drawable/ic_launcher"'), 'Android launcher icon must be configured in the manifest.');
 assert.ok(html.includes('function atelierHeader(a)') && html.includes('alt="Logo de l’atelier"'), 'Atelier logo must be rendered in printed documents.');
