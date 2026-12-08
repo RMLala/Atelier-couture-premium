@@ -2,7 +2,7 @@ name: Android API 29 Release
 on:
   workflow_dispatch:
   push:
-    branches: [ "atelier-couture-premium-v2.4.1", "release/**" ]
+    branches: [ "atelier-couture-premium-v2.4.1", "atelier-couture-premium-v3.0.0-profile-a", "release/**" ]
 permissions:
   contents: read
 jobs:
@@ -54,6 +54,6 @@ jobs:
       - run: $ANDROID_HOME/build-tools/35.0.0/apksigner verify --verbose app/build/outputs/apk/release/app-release.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: Atelier-Couture-Premium-2.4.1-API29-Release
+          name: Atelier-Mada-Premium-3.0.0-API29-Release
           path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
