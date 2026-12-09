@@ -121,6 +121,14 @@ assert.ok(manifest.includes('android:icon="@drawable/ic_launcher"'), 'Android la
 assert.ok(html.includes('function atelierHeader(a)') && html.includes('alt="Logo de l’atelier"'), 'Atelier logo must be rendered in printed documents.');
 const gradle = readFileSync('app/build.gradle', 'utf8');
 assert.match(gradle, /targetSdk\s+29/, 'Android targetSdk must remain API 29.');
-assert.match(gradle, /versionName\s+'3\.0\.3'/, 'Android versionName must be 3.0.3.');
+assert.match(gradle, /versionName\s+'3\.0\.4'/, 'Android versionName must be 3.0.3.');
+
+
+assert.ok(html.includes('PREMIUM · VERSION 3.0.4'), 'Visible application version must match 3.0.4.');
+assert.ok(html.includes("version:'3.0.4',schemaVersion:5"), 'Full backup metadata must match application 3.0.4 and schema 5.');
+assert.equal(html.split('confirm(').length - 1, 0, 'Native browser confirm dialogs are not allowed.');
+assert.ok(html.includes('function confirmAction('), 'Integrated confirmation dialog must exist.');
+assert.ok(html.includes("Profil '+currentProfile()"), 'Navigation profile label must follow the selected profile.');
+assert.ok(html.includes('B · Atelier avec équipe et production') && html.includes('C · Atelier structuré / pilotage'), 'Profiles B and C must remain selectable.');
 
 console.log('QA passed: HTML syntax/parity, responsive breakpoints, SVG icons, action coverage, delegated modal interactions, mobile menu, media separation, AppForge bridge and signed API29 configuration.');
