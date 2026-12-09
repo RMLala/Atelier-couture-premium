@@ -81,8 +81,8 @@ const modalElements = {
   '#save':{onclick:null,click:() => {saveClicks++;}}
 };
 const modalDollar = selector => modalElements[selector];
-const openModalFactory = new Function("$", "t", "decorateActionButtons", "close", "save", "render", "toast", modalSource + "; return openModal;");
-const openModalTest = openModalFactory(modalDollar, key => key, () => {}, () => {}, async () => {}, () => {}, () => {});
+const openModalFactory = new Function("$", "t", "decorateActionButtons", "translateDom", "close", "save", "render", "toast", modalSource + "; return openModal;");
+const openModalTest = openModalFactory(modalDollar, key => key, () => {}, () => {}, () => {}, async () => {}, () => {}, () => {});
 openModalTest("QA", "<button id='dynamic'>Action</button>", () => {});
 assert.equal(modalButtons[0].type, "button", "Modal action buttons must not submit their parent form.");
 assert.equal(typeof modalForm.onsubmit, "function", "Modal form must handle Enter.");
@@ -121,6 +121,6 @@ assert.ok(manifest.includes('android:icon="@drawable/ic_launcher"'), 'Android la
 assert.ok(html.includes('function atelierHeader(a)') && html.includes('alt="Logo de l’atelier"'), 'Atelier logo must be rendered in printed documents.');
 const gradle = readFileSync('app/build.gradle', 'utf8');
 assert.match(gradle, /targetSdk\s+29/, 'Android targetSdk must remain API 29.');
-assert.match(gradle, /versionName\s+'3\.0\.1'/, 'Android versionName must be 3.0.1.');
+assert.match(gradle, /versionName\s+'3\.0\.3'/, 'Android versionName must be 3.0.3.');
 
 console.log('QA passed: HTML syntax/parity, responsive breakpoints, SVG icons, action coverage, delegated modal interactions, mobile menu, media separation, AppForge bridge and signed API29 configuration.');

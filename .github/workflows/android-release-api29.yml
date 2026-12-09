@@ -2,7 +2,7 @@ name: Android API 29 Release
 on:
   workflow_dispatch:
   push:
-    branches: [ "atelier-couture-premium-v2.4.1", "atelier-couture-premium-v3.0.0-profile-a", "atelier-couture-premium-v3.0.1-mobile-ux-actions", "release/**" ]
+    branches: [ "atelier-couture-premium-v2.4.1", "atelier-couture-premium-v3.0.0-profile-a", "atelier-couture-premium-v3.0.1-mobile-ux-actions", "atelier-couture-premium-v3.0.3-materials-api29", "release/**" ]
 permissions:
   contents: read
 jobs:
@@ -57,14 +57,14 @@ jobs:
       - name: Package HTML and complete source
         run: |
           mkdir -p release
-          cp index.html release/Atelier_Mada_Premium_3.0.1.html
-          cp app/build/outputs/apk/release/app-release.apk release/Atelier_Mada_Premium_3.0.1_API29_Release.apk
-          zip -r release/Atelier_Mada_Premium_3.0.1_Source.zip . -x '.git/*' '.gradle/*' '*/.gradle/*' '*/build/*' 'app/build/*' '*/.gradle/*' 'local.properties' '*.jks' '*.keystore' '*.pem' '*.env' 'node_modules/*' 'release/*'
+          cp index.html release/Atelier_Mada_Premium_3.0.3.html
+          cp app/build/outputs/apk/release/app-release.apk release/Atelier_Mada_Premium_3.0.3_API29_Release.apk
+          zip -r release/Atelier_Mada_Premium_3.0.3_Source.zip . -x '.git/*' '.gradle/*' '*/.gradle/*' '*/build/*' 'app/build/*' '*/.gradle/*' 'local.properties' '*.jks' '*.keystore' '*.pem' '*.env' 'node_modules/*' 'release/*'
       - uses: actions/upload-artifact@v4
         with:
-          name: Atelier-Mada-Premium-3.0.1-Livraison-API29
+          name: Atelier-Mada-Premium-3.0.3-Livraison-API29
           path: |
-            release/Atelier_Mada_Premium_3.0.1.html
-            release/Atelier_Mada_Premium_3.0.1_API29_Release.apk
-            release/Atelier_Mada_Premium_3.0.1_Source.zip
+            release/Atelier_Mada_Premium_3.0.3.html
+            release/Atelier_Mada_Premium_3.0.3_API29_Release.apk
+            release/Atelier_Mada_Premium_3.0.3_Source.zip
           if-no-files-found: error
