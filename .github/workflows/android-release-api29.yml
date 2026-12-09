@@ -59,6 +59,7 @@ jobs:
           mkdir -p release
           cp index.html release/Atelier_Mada_Premium_3.0.4.html
           cp app/build/outputs/apk/release/app-release.apk release/Atelier_Mada_Premium_3.0.4_API29_Release.apk
+          cp docs/AUDIT-CAHIER-DES-CHARGES-PREMIUM-3.0.4.md release/Atelier_Couture_Premium_3.0.4_Audit.md
           zip -r release/Atelier_Mada_Premium_3.0.4_Source.zip . -x '.git/*' '.gradle/*' '*/.gradle/*' '*/build/*' 'app/build/*' '*/.gradle/*' 'local.properties' '*.jks' '*.keystore' '*.pem' '*.env' 'node_modules/*' 'release/*'
       - uses: actions/upload-artifact@v4
         with:
@@ -66,5 +67,6 @@ jobs:
           path: |
             release/Atelier_Mada_Premium_3.0.4.html
             release/Atelier_Mada_Premium_3.0.4_API29_Release.apk
+            release/Atelier_Couture_Premium_3.0.4_Audit.md
             release/Atelier_Mada_Premium_3.0.4_Source.zip
           if-no-files-found: error
