@@ -129,6 +129,6 @@ assert.ok(html.includes("version:'3.0.4',schemaVersion:5"), 'Full backup metadat
 assert.equal(html.split('confirm(').length - 1, 0, 'Native browser confirm dialogs are not allowed.');
 assert.ok(html.includes('function confirmAction('), 'Integrated confirmation dialog must exist.');
 assert.ok(html.includes("Profil '+currentProfile()"), 'Navigation profile label must follow the selected profile.');
-assert.ok(html.includes("option value=\\\"B\\\"") && html.includes("option value=\\\"C\\\""), 'Profiles B and C must remain selectable.');
+assert.ok(html.includes('B · Atelier avec équipe et production') && html.includes('C · Atelier structuré / pilotage'), 'Profiles B and C must remain selectable.');
 
 console.log('QA passed: HTML syntax/parity, responsive breakpoints, SVG icons, action coverage, delegated modal interactions, mobile menu, media separation, AppForge bridge and signed API29 configuration.');
